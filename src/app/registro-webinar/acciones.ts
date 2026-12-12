@@ -1,9 +1,10 @@
 "use server";
 
 import { after } from "next/server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { datosDeAtribucion, enviarAIngesta } from "@/lib/ingesta";
+import { enviarRegistroAMeta } from "@/lib/meta-capi";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
 import { COOKIE_EVENTO_REGISTRO } from "@/components/registro-webinar/atribucion";
 import { sumarAlGrupo } from "@/lib/mailerlite";
@@ -75,6 +76,24 @@ export async function registrarAlWebinar(
 
   // El webhook sale después de responder: si su URL tarda o falla, el registro no se entera.
   after(() => enviarAIngesta({ eventId, occurredAt, email: valores.email, landingUrl, atribucion }));
+
+  // El mismo registro a la API de Conversiones de Meta, con el mismo event_id que el píxel
+  // (así Meta lo cuenta una sola vez). En Vercel, la IP real es la primera de x-forwarded-for.
+  const cabeceras = await headers();
+  const ip = cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
+  const userAgent = cabeceras.get("user-agent") ?? undefined;
+  after(() =>
+    enviarRegistroAMeta({
+      eventId,
+      occurredAt,
+      email: valores.email,
+      landingUrl,
+      ip,
+      userAgent,
+      fbp: atribucion.fbp,
+      fbc: atribucion.fbc,
+    }),
+  );
 
   redirect("/gracias");
 }

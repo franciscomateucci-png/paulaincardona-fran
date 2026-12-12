@@ -8,5 +8,8 @@ export const COOKIE_UTM_PRIMERA = "utm_first";
 export const COOKIE_UTM_ULTIMA = "utm_last";
 export const COOKIE_FBCLID = "fbclid";
 
+/** Meta (Facebook) Pixel of the campaign. It is public: it ships in the page for everyone. */
+export const META_PIXEL_ID = "1517057680334324";
+
 /** Short-lived cookie the sign-up action leaves with the event id (shared with the ingest webhook). */
 export const COOKIE_EVENTO_REGISTRO = "registro_evento";

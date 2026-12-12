@@ -3,9 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
-
-/** Meta (Facebook) Pixel of the campaign. It is public: it ships in the page for everyone. */
-export const META_PIXEL_ID = "1517057680334324";
+import { META_PIXEL_ID } from "./atribucion";
 
 declare global {
   interface Window {
