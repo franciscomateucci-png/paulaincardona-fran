@@ -1,7 +1,14 @@
 import { BordeRasgado, Constelacion, Destello, Destellos, Monograma } from "./ui";
 
 // Pie: banda oscura con el sello de Paula, una despedida a mano y los derechos
-export function Pie() {
+// The farewell and the line under it change per page; the defaults are the webinar's.
+export function Pie({
+  despedida = "Nos vemos en el directo",
+  sello = "Sábado 19 de diciembre · En vivo",
+}: {
+  despedida?: string;
+  sello?: string;
+} = {}) {
   return (
     <footer className="relative mt-12 bg-oscuro grano px-6 pb-10 pt-20 text-center text-crema md:pt-24">
       <BordeRasgado lado="arriba" color="var(--color-oscuro)" semilla={53} />
@@ -16,8 +23,8 @@ export function Pie() {
           Mentora de Manifestación Avanzada · +16.000 alumnas
         </p>
 
-        <p className="mt-8 font-manuscrita text-[2.4rem] leading-none text-crema/90 md:text-5xl">Nos vemos en el directo</p>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-crema/60">✦ Sábado 19 de diciembre · En vivo ✦</p>
+        <p className="mt-8 font-manuscrita text-[2.4rem] leading-none text-crema/90 md:text-5xl">{despedida}</p>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-crema/60">✦ {sello} ✦</p>
 
         <div className="mt-12 h-px w-full bg-crema/15" />
         <p className="mt-6 text-[12px] text-crema/50">© 2026 Paula Incardona · Todos los derechos reservados</p>
