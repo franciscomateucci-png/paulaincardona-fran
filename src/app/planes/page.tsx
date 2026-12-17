@@ -195,6 +195,7 @@ export default function PlanesPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm text-gris">{FORMULARIO.abiertasNota}</p>
         </div>
 
         <div className="mt-8 rounded-[18px] bg-cielo p-6">

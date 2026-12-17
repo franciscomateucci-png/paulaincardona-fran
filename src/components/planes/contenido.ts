@@ -33,7 +33,7 @@ export const PLANES: Plan[] = [
       "Completa las 5 preguntas de opciones del formulario.",
       "Ve la pantalla de gracias con su próximo paso: curso, WhatsApp o llamada.",
       "El área y la frase que eligió le asignan uno de los 9 roadmaps, completado con su nombre y sus otras respuestas.",
-      "En una hora le llega el mail con su link. Lo ve en la web y lo descarga en PDF.",
+      "A los 30 minutos le llega el mail con su link: es el tiempo que le decimos que lleva armar su roadmap personalizado. Lo ve en la web y lo descarga en PDF.",
     ],
     ventajas: [
       "Costo cero por roadmap.",
@@ -51,11 +51,11 @@ export const PLANES: Plan[] = [
     nombre: "Con IA",
     resumen: "Cada roadmap lo escribe Claude a medida, con el método de Paula y lo que la persona contó con sus palabras.",
     pasos: [
-      "Completa las 5 preguntas de opciones y 2 o 3 preguntas abiertas.",
+      "Completa el formulario: todas las preguntas abiertas, o las 5 de opciones más 2 o 3 abiertas.",
       "Ve la misma pantalla de gracias con su próximo paso.",
       "En segundo plano, Claude escribe su roadmap con el método de Paula y sus respuestas.",
-      "Un control automático lo revisa. Si no pasa, se reescribe una vez; si vuelve a fallar, recibe el roadmap del plan A.",
-      "Le llega el mail con su link, con el mismo diseño y el mismo PDF.",
+      "Una segunda IA lo revisa sola. Si no pasa, se reescribe una vez; si vuelve a fallar, recibe el roadmap del plan A.",
+      "A los 30 minutos le llega el mail con su link, con el mismo diseño y el mismo PDF.",
     ],
     ventajas: [
       "Cada roadmap usa las palabras de la persona.",
@@ -63,9 +63,7 @@ export const PLANES: Plan[] = [
       "El equipo de ventas lee las respuestas abiertas antes de hablar con cada persona.",
     ],
     aTener: [
-      "3 a 4 días de desarrollo, más la revisión de Paula.",
-      "Nadie lee cada roadmap antes de que salga, salvo los primeros 20.",
-      "Salud y pareja son datos sensibles: hace falta un aviso de privacidad en el formulario.",
+      "Hay que desarrollarlo: puede dejar el tiempo muy justo para la fecha de la venta.",
       "El formulario es más largo: algunas personas pueden dejarlo a la mitad.",
       "El costo depende de cuántas personas apliquen.",
     ],
@@ -76,11 +74,12 @@ export const PLANES: Plan[] = [
 export const COMPARACION: [string, string, string][] = [
   [`Costo para ${PERSONAS} personas`, "USD 0", "USD 45 a 130 (detalle abajo)"],
   ["Costo por persona", "USD 0", "USD 0,09 a 0,26"],
-  ["Para tenerlo listo", "Ya está online. Falta el material de Paula", "3 a 4 días de desarrollo + revisión de Paula"],
-  ["Qué prepara Paula", "El contenido de los 9 roadmaps (13 archivos y 3 patrones)", "Su método completo como guía para la IA, y aprobar 30 a 50 roadmaps de prueba"],
-  ["Formulario", "5 preguntas de opciones", "5 de opciones + 2 o 3 abiertas"],
+  ["Para tenerlo listo", "Ya está online. Falta el material de Paula", "Hay que desarrollarlo: puede dejar el tiempo muy justo para la fecha"],
+  ["Qué prepara Paula", "El contenido de los 9 roadmaps (13 archivos y 3 patrones)", "Su método completo como guía para la IA"],
+  ["Formulario", "5 preguntas de opciones", "Dos opciones: todas abiertas, o las 5 de opciones + 2 o 3 abiertas"],
   ["Qué se personaliza", "Nombre, frase elegida, área, masterclass, cuándo empieza y próximo paso", "Todo lo anterior + lo que escribe con sus palabras"],
-  ["Revisión antes de que llegue", "Paula revisa los 9 una sola vez", "Control automático + una segunda IA; los primeros 20 los lee una persona"],
+  ["Revisión antes de que llegue", "Paula revisa los 9 una sola vez", "Una segunda IA lo revisa sola"],
+  ["Cuándo le llega", "A los 30 minutos, por mail", "A los 30 minutos, por mail"],
   ["Si algo falla", "No depende de un servicio externo", "Recibe el roadmap del plan A"],
 ];
 
@@ -96,7 +95,7 @@ export const COSTOS = {
   total: ["Total", "USD 100 a 130", "USD 45 a 60"],
   lote: ["Procesados en lote", "USD 55 a 65", "USD 25 a 30"],
   notas: [
-    "En lote cuesta la mitad, pero tarda más en generarse: normalmente menos de una hora y como máximo 24 horas. El mail ya sale con una hora de espera.",
+    "En lote cuesta la mitad, pero tarda más en generarse: normalmente menos de una hora y como máximo 24 horas. Con el mail a los 30 minutos, hay que generar de a uno, al precio total.",
     "Servidor y almacenamiento: a este volumen entran en el plan de Vercel actual.",
     "Precios de lista a diciembre de 2026. El total puede variar según el largo final del método de Paula.",
   ],
@@ -120,7 +119,8 @@ export const FORMULARIO = {
     decision: "Suma puntos y cambia un párrafo del roadmap",
     inversion: "Suma puntos y decide a dónde va",
   } as Record<string, string>,
-  abiertasTitulo: "En el plan B se suman, por ejemplo:",
+  abiertasTitulo: "En el plan B hay dos opciones: que todas las preguntas sean abiertas, o sumar 2 o 3 abiertas a las de opciones. Por ejemplo:",
+  abiertasNota: "Si todas son abiertas, la IA también lee cuánto quiere invertir cada persona para mandarla al curso, a WhatsApp o a la llamada.",
   temperatura: "Temperatura: solo la ve el equipo en GHL, nunca la persona.",
 };
 
