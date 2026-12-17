@@ -2,6 +2,9 @@
 // Lo que está entre [corchetes] todavía falta confirmar: en la página se ve resaltado en amarillo.
 // Trato de «vos» y voz de Paula en primera persona, como en el registro.
 
+import type { Destino } from "./cookie";
+import type { Camino } from "./preguntas";
+
 export const CIERRE_APLICACIONES = "23 de diciembre";
 
 export const BOTON = "Quiero mi roadmap 2027";
@@ -76,8 +79,8 @@ export const PASOS = {
   titulo: "Tres pasos, y empezás",
   items: [
     { titulo: "Completás tu aplicación", texto: "5 preguntas sobre tu momento y lo que querés para 2027. Te lleva 2 minutos." },
-    { titulo: "Nos escribís por WhatsApp", texto: "Al terminar se abre el chat con mi equipo: ahí recibís tu roadmap personalizado." },
-    { titulo: "Elegimos tu camino", texto: "Según tus respuestas, te contamos cómo implementar tu 2027 con nosotras." },
+    { titulo: "Recibís tu roadmap", texto: "Te llega por mail: qué te está frenando, qué soltar y tu plan de enero a marzo." },
+    { titulo: "Elegimos tu camino", texto: "Según tus respuestas, te mostramos cómo implementar tu 2027 con nosotras." },
   ],
 };
 
@@ -109,7 +112,7 @@ export const PREGUNTAS_FRECUENTES = {
     {
       pregunta: "¿Cuánto cuesta el acompañamiento?",
       respuesta:
-        "Hay distintos caminos según tu momento. Con tu aplicación te recomendamos el que va con vos y te lo contamos por WhatsApp.",
+        "Hay distintos caminos según tu momento. Con tu aplicación te recomendamos el que va con vos y te lo mostramos apenas terminás.",
     },
     {
       pregunta: "¿Se puede pagar en cuotas?",
@@ -137,36 +140,83 @@ export const MODAL = {
   titulo: "Aplicá y recibí tu roadmap",
   progreso: "Pregunta",
   tituloDatos: "¿A dónde te mandamos tu roadmap?",
-  ayudaDatos: "Al enviar se abre WhatsApp para recibirlo.",
+  ayudaDatos: "Tu roadmap te llega a este mail.",
   enviar: "Enviar mi aplicación",
   enviando: "Enviando tu aplicación…",
   atras: "Atrás",
 };
 
+/** Después de aplicar. El texto y el botón cambian según el destino de cada persona. */
 export const ENVIADA = {
   franja: "Aplicación recibida ✦ Falta un paso",
   antetitulo: "Aplicación recibida",
   titulo: "¡Gracias por aplicar!",
   manuscrita: "tu roadmap ya se está armando",
-  texto: "Último paso: escribinos por WhatsApp y recibí ahora tu roadmap 2027 personalizado. El mensaje ya está listo, solo tenés que enviarlo. En un rato también te llega por mail.",
-  boton: "Recibir mi roadmap",
-  botonBajada: "Se abre WhatsApp con el mensaje listo",
-  sinWhatsapp: "[Falta el número de WhatsApp del equipo]",
+  destinos: {
+    whatsapp: {
+      texto: "Tu roadmap 2027 te llega por mail en un rato. Mientras tanto, escribinos por WhatsApp: con tus respuestas te contamos cómo seguir.",
+      boton: "Escribir por WhatsApp",
+      bajada: "Se abre WhatsApp con el mensaje listo",
+    },
+    agenda: {
+      texto: "Tu roadmap 2027 te llega por mail en un rato. Por lo que nos contaste, el próximo paso es una charla con mi equipo: elegí el día y el horario que te queden cómodos.",
+      boton: "Elegir el día de mi llamada",
+      bajada: "20 minutos con mi equipo",
+    },
+    curso: {
+      texto: "Tu roadmap 2027 te llega por mail en un rato. Y como querías empezar sin una gran inversión, preparé algo para vos.",
+      boton: "Quiero el curso grabado",
+      bajada: "Pago seguro, en dólares o en pesos",
+    },
+  },
+  /** Mientras falte el número o el link de pago (solo se ve si no están cargados). */
+  falta: { whatsapp: "[Falta el número de WhatsApp del equipo]", curso: "[Falta el link de pago de Whop]" },
 };
 
 /**
- * WhatsApp del equipo según el camino de cada persona (solo números, con código de país, sin +).
- * Si un camino queda vacío, usa «general». Ejemplo: "5491112345678".
+ * Curso grabado de USD 47: la opción para quien quiere invertir menos de USD 250. No se anuncia en
+ * público, solo aparece al terminar la aplicación y en el roadmap.
  */
-export const WHATSAPP: Record<"general" | "checkout" | "llamada" | "alto-ticket" | "nutrir", string> = {
-  general: "",
-  checkout: "",
-  llamada: "",
-  "alto-ticket": "",
-  nutrir: "",
+export const CURSO = {
+  antetitulo: "Solo para vos",
+  titulo: "[Nombre del curso grabado]",
+  precio: "USD 47",
+  texto: "[Qué incluye: las clases grabadas para que empieces a implementar tu 2027 a tu ritmo.]",
+  items: ["[Clase o módulo 1]", "[Clase o módulo 2]", "[Clase o módulo 3]"],
 };
+
+/** Link de pago de Whop del curso grabado. Vacío: se ve el aviso de que falta. */
+export const LINK_CURSO = "";
+
+/**
+ * WhatsApp del equipo (solo números, con código de país, sin +). Ejemplo: "5491112345678".
+ * Con más de un número, las aplicaciones se reparten entre todos: así ninguna línea recibe todos los
+ * mensajes juntos. Cada persona cae siempre en el mismo, porque el número sale de su código.
+ */
+export const WHATSAPP_EQUIPO: string[] = [];
+
+/** El número del equipo que le toca a un código, o "" si todavía no hay ninguno. */
+function numeroWhatsapp(codigo: string): string {
+  return WHATSAPP_EQUIPO[parseInt(codigo, 36) % WHATSAPP_EQUIPO.length] ?? "";
+}
 
 /** Mensaje que la persona le manda al equipo. El código une el chat con su aplicación. */
 export function mensajeWhatsapp(nombre: string, codigo: string) {
-  return `¡Hola! Soy ${nombre}. Completé mi aplicación y quiero recibir mi roadmap 2027 🤍 (código ${codigo})`;
+  return `¡Hola! Soy ${nombre}. Completé mi aplicación y quiero saber cómo seguir con mi 2027 🤍 (código ${codigo})`;
+}
+
+/** A dónde va cada camino. Llamada y alto ticket agendan igual: el equipo los distingue en GHL. */
+export const DESTINO: Record<Camino, Destino> = {
+  curso: "curso",
+  whatsapp: "whatsapp",
+  llamada: "agenda",
+  "alto-ticket": "agenda",
+};
+
+/** El link del próximo paso, o "" si todavía falta el número o el link de pago. */
+export function linkDestino(destino: Destino, nombre: string, codigo: string): string {
+  if (destino === "agenda") return "/agenda";
+  if (destino === "curso") return LINK_CURSO;
+  const numero = numeroWhatsapp(codigo);
+  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensajeWhatsapp(nombre, codigo))}` : "";
 }

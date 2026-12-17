@@ -11,7 +11,17 @@ import type { Camino } from "@/components/aplicar/preguntas";
  * Env var (Vercel): ROADMAP_SECRET, any long random text. Changing it breaks every link already sent.
  */
 
-export type DatosRoadmap = { nombre: string; perfil: string; camino: Camino; codigo: string };
+export type DatosRoadmap = {
+  nombre: string;
+  perfil: string;
+  camino: Camino;
+  codigo: string;
+  /** Answer ids used for small personal touches in the text («completa», «enero»…). */
+  masterclass?: string;
+  decision?: string;
+};
+
+const CAMINOS: readonly Camino[] = ["curso", "whatsapp", "llamada", "alto-ticket"];
 
 export const COOKIE_ROADMAP = "roadmap";
 
@@ -33,7 +43,7 @@ export function crearToken(datos: DatosRoadmap): string | null {
   }
   const iv = randomBytes(LARGO_IV);
   const cifrador = createCipheriv(ALGORITMO, k, iv);
-  const compacto = JSON.stringify([datos.nombre, datos.perfil, datos.camino, datos.codigo]);
+  const compacto = JSON.stringify([datos.nombre, datos.perfil, datos.camino, datos.codigo, datos.masterclass, datos.decision]);
   const texto = Buffer.concat([cifrador.update(compacto, "utf8"), cifrador.final()]);
   return Buffer.concat([iv, cifrador.getAuthTag(), texto]).toString("base64url");
 }
@@ -47,8 +57,17 @@ export function leerToken(token: string | undefined): DatosRoadmap | null {
     const descifrador = createDecipheriv(ALGORITMO, k, bytes.subarray(0, LARGO_IV), { authTagLength: LARGO_SELLO });
     descifrador.setAuthTag(bytes.subarray(LARGO_IV, LARGO_IV + LARGO_SELLO));
     const texto = Buffer.concat([descifrador.update(bytes.subarray(LARGO_IV + LARGO_SELLO)), descifrador.final()]);
-    const [nombre, perfil, camino, codigo] = JSON.parse(texto.toString("utf8")) as [string, string, Camino, string];
-    return { nombre, perfil, camino, codigo };
+    const [nombre, perfil, camino, codigo, masterclass, decision] = JSON.parse(texto.toString("utf8")) as [
+      string,
+      string,
+      string,
+      string,
+      string | undefined,
+      string | undefined,
+    ];
+    // Links made before the paths changed carry an old one: they fall back to WhatsApp.
+    const vigente = CAMINOS.find((c) => c === camino) ?? "whatsapp";
+    return { nombre, perfil, camino: vigente, codigo, masterclass, decision };
   } catch {
     return null;
   }

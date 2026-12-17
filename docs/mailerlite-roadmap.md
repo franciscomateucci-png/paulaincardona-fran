@@ -7,7 +7,7 @@ Cómo llega el roadmap a cada persona y qué hay que dejar armado en MailerLite.
 1. La persona completa el formulario de `/aplicar`.
 2. La web calcula su perfil y crea su **link personal** (`/r/<clave>`).
 3. Ese link sale por dos lados:
-   - **WhatsApp:** va en la ficha que recibe el equipo (`roadmap_url`), para pegarlo en el chat.
+   - **Equipo:** va en la ficha que recibe GHL (`roadmap_url`), para pegarlo en el chat o en la llamada.
    - **Mail:** la web guarda la clave en el campo `roadmap` de MailerLite y suma a la persona al grupo.
      Entrar al grupo dispara la automatización.
 4. Al abrir el link, el roadmap queda guardado en ese dispositivo. Después alcanza con entrar a `/roadmap`.
@@ -20,6 +20,7 @@ Cómo llega el roadmap a cada persona y qué hay que dejar armado en MailerLite.
 publicar: MailerLite ignora los campos que no existen, y el mail saldría con el link vacío.
 
 `camino` y `temperatura` son internos: sirven para segmentar, nunca van en un mail.
+`camino` vale `curso`, `whatsapp`, `llamada` o `alto-ticket`; `perfil`, «área-patrón» (por ejemplo `dinero-sostener`).
 
 ### 2. Dos grupos
 - `Roadmap · Aplicaciones`
@@ -34,8 +35,8 @@ publicar: MailerLite ignora los campos que no existen, y el mail saldría con el
 | Espera antes del mail | **1 hora** | ninguna |
 | Asunto | Tu roadmap 2027 ya está listo | Acá está el link de tu roadmap |
 
-**Por qué una hora de espera:** el WhatsApp es donde se vende. Si el mail llega al instante, la persona ya
-tiene su regalo y pierde el motivo para escribir.
+**Por qué una hora de espera:** el próximo paso (WhatsApp, la llamada o el curso) es donde se vende. Si el
+mail llega al instante, la persona ya tiene su regalo y pierde el motivo para dar ese paso.
 
 MailerLite dispara el reenvío como mucho una vez cada 24 horas por persona.
 

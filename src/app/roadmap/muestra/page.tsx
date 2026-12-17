@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AREAS, BORRADOR, PERFILES, type AreaId } from "@/components/roadmap/perfiles";
+import { AREAS, BORRADOR, PATRONES, PERFILES, type AreaId, type PatronId } from "@/components/roadmap/perfiles";
 import { Antetitulo, Logo } from "@/components/registro-webinar/ui";
 
 export const metadata: Metadata = { title: "Muestra del roadmap · Paula Incardona", robots: { index: false, follow: false } };
-
-const MOMENTOS = { estancada: "Estancada", sostener: "Le cuesta sostener", expandir: "Va bien, quiere más" } as const;
 
 // Review index of the 9 profiles. Only while the content is a draft: with BORRADOR = false it is a 404.
 export default function MuestraPage() {
@@ -21,11 +19,11 @@ export default function MuestraPage() {
           <section key={area}>
             <h2 className="font-display text-xl font-bold">{AREAS[area].nombre}</h2>
             <ul className="mt-3 space-y-2">
-              {(Object.keys(MOMENTOS) as (keyof typeof MOMENTOS)[]).map((momento) => (
-                <li key={momento}>
-                  <Link href={`/roadmap/muestra/${area}-${momento}`} className="block rounded-xl border border-tinta bg-papel p-3 transition hover:border-acento">
-                    <span className="block font-semibold">{PERFILES[`${area}-${momento}`].nombre}</span>
-                    <span className="text-sm text-gris">{MOMENTOS[momento]}</span>
+              {(Object.keys(PATRONES) as PatronId[]).map((patron) => (
+                <li key={patron}>
+                  <Link href={`/roadmap/muestra/${area}-${patron}`} className="block rounded-xl border border-tinta bg-papel p-3 transition hover:border-acento">
+                    <span className="block font-semibold">{PERFILES[`${area}-${patron}`].nombre}</span>
+                    <span className="text-sm text-gris">{PATRONES[patron].nombre}</span>
                   </Link>
                 </li>
               ))}

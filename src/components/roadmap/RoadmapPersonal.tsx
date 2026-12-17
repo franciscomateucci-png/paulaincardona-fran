@@ -1,154 +1,297 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { salir } from "@/app/roadmap/acciones";
-import { WHATSAPP } from "@/components/aplicar/contenido";
+import { BotonDestino } from "@/components/aplicar/BotonDestino";
+import { OfertaCurso } from "@/components/aplicar/OfertaCurso";
+import { ACOMPANAMIENTO, DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { FOTOS } from "@/components/registro-webinar/fotos";
-import { Antetitulo, Bajada, BordeRasgado, Destellos, Logo, Polaroid, Texto } from "@/components/registro-webinar/ui";
+import { Antetitulo, Bajada, Constelacion, Destellos, Estrella, FasesLunares, Logo, Manuscrita, Polaroid, Texto } from "@/components/registro-webinar/ui";
 import type { DatosRoadmap } from "@/lib/roadmap-token";
 import { BotonGuardar } from "./BotonGuardar";
+import { Bucle, Curvas } from "./Dibujos";
+import { Hoja } from "./Hoja";
 import { PlanTresMeses } from "./PlanTresMeses";
-import { INSTAGRAM, LINK_CHECKOUT, PAGINA, PROXIMO_PASO, mensajeProximoPaso } from "./contenido";
-import { BORRADOR, MESES, type Roadmap } from "./perfiles";
+import { PracticaDiaria } from "./PracticaDiaria";
+import { PAGINA, PROXIMO_PASO, personalizar } from "./contenido";
+import { BORRADOR, MESES, SOBRE_DECISION, SOBRE_MASTERCLASS, type Roadmap } from "./perfiles";
 
-function linkProximoPaso({ camino, nombre, codigo }: DatosRoadmap): string {
-  if (camino === "nutrir") return INSTAGRAM;
-  if (camino === "checkout" && LINK_CHECKOUT) return LINK_CHECKOUT;
-  const numero = WHATSAPP[camino] || WHATSAPP.general;
-  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensajeProximoPaso(nombre, codigo))}` : "";
-}
+const ETIQUETA = "text-xs font-semibold uppercase tracking-[0.2em]";
 
-/** The personal roadmap: who she is, what she lets go, what to do first, the plan and the next step. */
+/**
+ * The personal roadmap. Every section is a strip on screen and a sheet in the PDF: what she told us,
+ * her pattern, its loop, what she lets go, the plan, the decision, the daily practice and the next step.
+ */
 export function RoadmapPersonal({ datos, roadmap }: { datos: DatosRoadmap; roadmap: Roadmap }) {
-  const { perfil, area, momento } = roadmap;
-  const nombre = datos.nombre.split(/\s+/)[0];
-  const paso = PROXIMO_PASO[datos.camino] ?? PROXIMO_PASO.nutrir;
-  const link = linkProximoPaso(datos);
-  const meses = MESES.map((mes, i) => ({
-    mes,
-    foco: momento.meses[i].foco,
-    texto: momento.meses[i].texto,
-    acciones: [momento.meses[i].accion, ...area.acciones[i]],
+  const { perfil, area, patron, frase } = roadmap;
+  const completo = datos.nombre;
+  const nombre = completo.split(/\s+/)[0];
+  const t = (texto: string) => personalizar(texto, { nombre, area: area.enFrase });
+
+  const paso = PROXIMO_PASO[datos.camino];
+  const destino = DESTINO[datos.camino];
+  const meses = MESES.map((m, i) => ({
+    ...m,
+    foco: patron.meses[i].foco,
+    texto: patron.meses[i].texto,
+    acciones: [patron.meses[i].accion, ...area.acciones[i]],
   }));
+  const detalles = [SOBRE_MASTERCLASS[datos.masterclass ?? ""], SOBRE_DECISION[datos.decision ?? ""]].filter(Boolean);
 
   return (
     <>
-      {BORRADOR && <p className="bg-amber-200 px-4 py-2 text-center text-xs font-semibold text-tinta">{PAGINA.aviso}</p>}
+      {BORRADOR && <p className="bg-amber-200 px-4 py-2 text-center text-xs font-semibold text-tinta print:hidden">{PAGINA.aviso}</p>}
 
-      <main className="mx-auto max-w-5xl px-5 pb-16 pt-7 sm:px-6">
-        <div className="flex items-center justify-between gap-4">
-          <Logo bajada={false} />
-          <form action={salir} className="print:hidden">
-            <button type="submit" className="text-[13px] text-gris underline underline-offset-4 transition hover:text-tinta">
-              {PAGINA.salir} {nombre}
-            </button>
-          </form>
-        </div>
+      <main>
+        {/* Cover */}
+        <Hoja nombre={completo}>
+          <div className="-mt-8 flex items-center justify-between gap-4 md:-mt-14 print:mt-0">
+            <Logo />
+            <form action={salir} className="print:hidden">
+              <button type="submit" className="text-[13px] text-gris underline underline-offset-4 transition hover:text-tinta">
+                {PAGINA.salir} {nombre}
+              </button>
+            </form>
+          </div>
+          <div className="mt-12 grid items-center gap-10 sm:grid-cols-[minmax(0,1fr)_14rem] print:mt-[24mm]">
+            <div>
+              <Antetitulo>{PAGINA.portada.antetitulo}</Antetitulo>
+              <h1 className="mt-4 font-display font-black tracking-[-0.03em]">
+                <span className="block text-[2.1rem] leading-none sm:text-[2.9rem]">{PAGINA.portada.titulo}</span>
+                <span className="mt-1 block text-[6.5rem] leading-[0.9] text-acento [text-shadow:4px_4px_0_var(--color-sombra)] sm:text-[9rem]">
+                  {PAGINA.portada.anio}
+                </span>
+              </h1>
+              <Bajada className="mt-5 text-balance text-texto">{PAGINA.portada.bajada}</Bajada>
+            </div>
+            <div className="relative mx-auto w-44 sm:w-full">
+              <Polaroid foto={FOTOS.retrato} sizes="224px" posicion="50% 20%" className="relative rotate-3" cargarYa />
+              <Destellos className="-right-8 -top-8 scale-75" />
+            </div>
+          </div>
+          <dl className="mt-12 grid gap-x-10 gap-y-5 border-t-2 border-tinta pt-6 sm:grid-cols-[minmax(0,1fr)_auto_auto] print:mt-[22mm]">
+            <div>
+              <dt className={`${ETIQUETA} text-gris`}>{PAGINA.portada.para}</dt>
+              <dd className="mt-1 break-words font-display text-3xl font-black leading-tight">{completo}</dd>
+            </div>
+            <div>
+              <dt className={`${ETIQUETA} text-gris`}>{PAGINA.portada.documento}</dt>
+              <dd className="mt-1 text-lg font-semibold">{datos.codigo}</dd>
+            </div>
+            <div>
+              <dt className={`${ETIQUETA} text-gris`}>{PAGINA.portada.fecha.mes}</dt>
+              <dd className="mt-1 text-lg font-semibold">{PAGINA.portada.fecha.anio}</dd>
+            </div>
+          </dl>
+          <FasesLunares className="mt-12 text-acero print:mt-[22mm]" />
+        </Hoja>
 
-        {/* Profile */}
-        <header className="relative mt-10 grid items-center gap-8 text-center md:mt-14 md:grid-cols-[minmax(0,1fr)_15rem] md:text-left">
-          <div>
-            <Antetitulo>
-              {PAGINA.hola} {nombre}
-            </Antetitulo>
-            <h1 className="mt-3 text-balance font-display text-[2.4rem] font-black leading-none tracking-[-0.03em] [text-shadow:3px_3px_0_var(--color-sombra)] sm:text-6xl">
-              {perfil.nombre}
-            </h1>
-            <p className="mt-5 inline-block rounded-full border border-tinta bg-papel px-4 py-1.5 text-[13px] font-semibold">
-              {PAGINA.area}: {area.nombre}
-            </p>
-            <Bajada className="mt-5 text-texto">{perfil.descripcion}</Bajada>
+        {/* 01 · What she told us */}
+        <Hoja nombre={completo} tono="papel">
+          <Antetitulo>{PAGINA.lectura.antetitulo}</Antetitulo>
+          <h2 className="titulo mt-3">{t(PAGINA.lectura.titulo)}</h2>
+          <p className="mt-6 text-lg leading-relaxed text-texto">
+            {t(PAGINA.lectura.area)} {PAGINA.lectura.frase}
+          </p>
+          <blockquote className="mt-6 border-l-4 border-acento pl-5 sm:pl-7">
+            <Bajada className="text-balance">«{frase}»</Bajada>
+          </blockquote>
+          <div className="mt-8 rounded-[18px] border border-tinta bg-crema p-6 shadow-[5px_5px_0_var(--color-cielo)] sm:p-8">
+            <h3 className="font-display text-[1.7rem] font-black leading-tight sm:text-4xl">{perfil.nombre}</h3>
+            <p className="mt-3 text-lg leading-relaxed text-texto">{perfil.descripcion}</p>
           </div>
-          <div className="relative mx-auto hidden w-52 md:block">
-            <Polaroid foto={FOTOS.retrato} sizes="208px" posicion="50% 20%" className="relative rotate-3" cargarYa />
-            <Destellos className="-right-10 -top-8 scale-75" />
-          </div>
-        </header>
+          {detalles.length > 0 && <p className="mt-8 leading-relaxed text-texto">{detalles.join(" ")}</p>}
+          <p className="mt-8 font-display text-xl font-black leading-snug sm:text-2xl">
+            {PAGINA.lectura.remate[0]} <span className="text-acento">{PAGINA.lectura.remate[1]}</span>
+          </p>
+          <p className="mt-10 border-t border-linea pt-5 text-[15px] leading-relaxed text-gris">
+            <strong className="text-tinta">{PAGINA.lectura.instruccionTitulo}.</strong> {PAGINA.lectura.instruccion}
+          </p>
+        </Hoja>
 
-        {/* Let go / embody */}
-        <section className="mt-16">
-          <div className="text-center">
-            <Antetitulo>{PAGINA.archivos.antetitulo}</Antetitulo>
-            <h2 className="titulo mt-2">{PAGINA.archivos.titulo}</h2>
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <article className="break-inside-avoid rounded-[18px] border border-dashed border-tinta/60 p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gris">{PAGINA.archivos.soltar}</p>
-              <h3 className="mt-2 font-display text-xl font-bold"><Texto>{area.soltar.titulo}</Texto></h3>
-              <p className="mt-2 leading-relaxed text-texto"><Texto>{area.soltar.texto}</Texto></p>
-            </article>
-            <article className="break-inside-avoid rounded-[18px] border border-tinta bg-papel p-6 shadow-[5px_5px_0_var(--color-cielo)]">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-acento">{PAGINA.archivos.encarnar}</p>
-              <h3 className="mt-2 font-display text-xl font-bold"><Texto>{area.encarnar.titulo}</Texto></h3>
-              <p className="mt-2 leading-relaxed text-texto"><Texto>{area.encarnar.texto}</Texto></p>
-            </article>
-          </div>
-        </section>
-
-        {/* First practice */}
-        <section className="mt-16 break-inside-avoid rounded-[18px] bg-cielo grano p-6 sm:p-9">
-          <Antetitulo>{PAGINA.practica.antetitulo}</Antetitulo>
-          <h2 className="mt-2 font-display text-[1.7rem] font-black leading-tight sm:text-4xl">{area.practica.titulo}</h2>
-          <p className="mt-2 text-texto">{area.practica.intro}</p>
-          <ol className="mt-5 space-y-3.5">
-            {area.practica.pasos.map((texto, i) => (
-              <li key={texto} className="flex gap-4 leading-relaxed">
-                <span aria-hidden className="font-display text-2xl font-black leading-none text-acento">{i + 1}</span>
+        {/* 02 · Her pattern */}
+        <Hoja nombre={completo}>
+          <Antetitulo>{PAGINA.patron.antetitulo}</Antetitulo>
+          <h2 className="mt-3">
+            <span className="block text-lg text-gris">{PAGINA.patron.titulo}</span>
+            <span className="titulo block text-acento">{patron.nombre}</span>
+          </h2>
+          <Bajada className="mt-5 text-texto">{patron.descripcion}</Bajada>
+          <h3 className={`${ETIQUETA} mt-10`}>{PAGINA.patron.vivis}</h3>
+          <ul className="mt-3 border-t border-tinta">
+            {patron.vivis.map((texto) => (
+              <li key={texto} className="flex items-start gap-3.5 border-b border-linea py-4 text-lg leading-snug">
+                <Estrella className="mt-1 text-acento" />
                 {texto}
               </li>
             ))}
-          </ol>
-        </section>
+          </ul>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2">
+            <article className="rounded-[18px] bg-cielo p-6">
+              <h3 className={ETIQUETA}>{PAGINA.patron.protege}</h3>
+              <p className="mt-2 text-lg leading-snug">{patron.protege}</p>
+            </article>
+            <article className="rounded-[18px] bg-acento p-6 text-crema">
+              <h3 className={`${ETIQUETA} text-linea`}>{PAGINA.patron.cuesta}</h3>
+              <p className="mt-2 text-lg leading-snug">{patron.cuesta}</p>
+            </article>
+          </div>
+        </Hoja>
 
-        {/* Plan */}
-        <section className="mt-16">
+        {/* 03 · The loop */}
+        <Hoja nombre={completo} tono="cielo">
+          <div className="text-center">
+            <Antetitulo>{PAGINA.bucle.antetitulo}</Antetitulo>
+            <h2 className="titulo mt-3">{PAGINA.bucle.titulo}</h2>
+            <p className="mx-auto mt-5 max-w-[38rem] text-lg leading-relaxed text-texto">{PAGINA.bucle.texto}</p>
+          </div>
+          <Bucle pasos={patron.bucle} />
+          <Bajada className="mt-10 text-balance text-center">{PAGINA.bucle.remate}</Bajada>
+        </Hoja>
+
+        {/* 04 · Let go / embody */}
+        <Hoja nombre={completo}>
+          <div className="text-center">
+            <Antetitulo>{PAGINA.archivos.antetitulo}</Antetitulo>
+            <h2 className="titulo mt-3">{PAGINA.archivos.titulo}</h2>
+          </div>
+          <div className="mt-10 space-y-5">
+            <article className="rounded-[18px] border-2 border-dashed border-tinta/50 p-6 sm:p-8">
+              <p className={`${ETIQUETA} text-gris`}>{PAGINA.archivos.soltar}</p>
+              <h3 className="mt-2 font-display text-2xl font-black"><Texto>{area.soltar.titulo}</Texto></h3>
+              <p className="mt-3 text-lg leading-relaxed text-texto"><Texto>{area.soltar.texto}</Texto></p>
+            </article>
+            <ArrowDown aria-hidden className="mx-auto h-8 w-8 text-acento" strokeWidth={2} />
+            <article className="rounded-[18px] border border-tinta bg-papel p-6 shadow-[6px_6px_0_var(--color-cielo)] sm:p-8">
+              <p className={`${ETIQUETA} text-acento`}>{PAGINA.archivos.encarnar}</p>
+              <h3 className="mt-2 font-display text-2xl font-black"><Texto>{area.encarnar.titulo}</Texto></h3>
+              <p className="mt-3 text-lg leading-relaxed text-texto"><Texto>{area.encarnar.texto}</Texto></p>
+            </article>
+          </div>
+        </Hoja>
+
+        {/* 05 · Plan */}
+        <Hoja nombre={completo} tono="papel">
           <div className="text-center">
             <Antetitulo>{PAGINA.plan.antetitulo}</Antetitulo>
-            <h2 className="titulo mt-2">{PAGINA.plan.titulo}</h2>
+            <h2 className="titulo mt-3">{PAGINA.plan.titulo}</h2>
+            <p className="mx-auto mt-4 max-w-[34rem] text-lg leading-relaxed text-texto">{PAGINA.plan.texto}</p>
           </div>
           <PlanTresMeses perfil={datos.perfil} meses={meses} />
-        </section>
+        </Hoja>
 
-        {/* Other areas */}
-        <section className="mt-16 break-inside-avoid">
+        {/* 06 · The decision */}
+        <Hoja nombre={completo} tono="oscuro">
+          <div className="relative text-center">
+            <Constelacion className="absolute -top-10 right-0 hidden w-40 text-acero/60 sm:block" />
+            <Antetitulo claro>{PAGINA.decision.antetitulo}</Antetitulo>
+            <h2 className="titulo mt-3">{PAGINA.decision.titulo}</h2>
+            <div className="mt-10 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
+              <div className="rounded-[18px] border border-dashed border-crema/40 p-6">
+                <p className={`${ETIQUETA} text-linea`}>{PAGINA.decision.vieja}</p>
+                <p className="mt-2 text-lg text-crema/80">{patron.vieja}</p>
+              </div>
+              <ArrowDown aria-hidden className="mx-auto h-7 w-7 self-center sm:-rotate-90" strokeWidth={2} />
+              <div className="rounded-[18px] bg-crema p-6 text-tinta">
+                <p className={`${ETIQUETA} text-acento`}>{PAGINA.decision.nueva}</p>
+                <p className="mt-2 text-lg font-semibold">{patron.nueva}</p>
+              </div>
+            </div>
+            <p className="mt-12 text-linea">{PAGINA.decision.intro}</p>
+            <p className="mx-auto mt-3 max-w-[38rem] text-balance font-bajada text-[1.9rem] font-medium italic leading-tight sm:text-[2.5rem]">
+              {perfil.decision}
+            </p>
+            <p className="mx-auto mt-10 max-w-[34rem] leading-relaxed text-crema/80">{PAGINA.decision.texto}</p>
+          </div>
+        </Hoja>
+
+        {/* 07 · Daily practice */}
+        <Hoja nombre={completo}>
           <div className="text-center">
-            <Antetitulo>{PAGINA.cruces.antetitulo}</Antetitulo>
-            <h2 className="titulo mt-2">{PAGINA.cruces.titulo}</h2>
+            <Antetitulo>{PAGINA.dia.antetitulo}</Antetitulo>
+            <h2 className="titulo mt-3">{PAGINA.dia.titulo}</h2>
+            <p className="mx-auto mt-4 max-w-[34rem] text-lg leading-relaxed text-texto">{PAGINA.dia.texto}</p>
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {area.cruces.map((c) => (
-              <article key={c.area} className="break-inside-avoid border-l-2 border-acento pl-5">
-                <h3 className="font-display text-xl font-bold">{c.area}</h3>
-                <p className="mt-1.5 leading-relaxed text-texto">{c.texto}</p>
-              </article>
-            ))}
+          <PracticaDiaria perfil={datos.perfil} momentos={patron.dia} />
+        </Hoja>
+
+        {/* 08 · Two ways */}
+        <Hoja nombre={completo} tono="cielo">
+          <Antetitulo>{PAGINA.futuro.antetitulo}</Antetitulo>
+          <h2 className="titulo mt-3">{PAGINA.futuro.titulo}</h2>
+          <p className="mt-4 text-xl leading-relaxed text-texto">{perfil.riesgo}</p>
+          <h2 className="titulo mt-12 text-acento">{PAGINA.futuro.subtitulo}</h2>
+          <p className="mt-4 text-xl leading-relaxed text-texto">{PAGINA.futuro.texto}</p>
+          <Curvas className="mt-8 rounded-[18px] border border-tinta bg-papel p-4 sm:p-7" />
+        </Hoja>
+
+        {/* 09 · Mantra */}
+        <Hoja nombre={completo} tono="acento">
+          <div className="text-center">
+            <Estrella className="mx-auto h-8 w-8" />
+            <Antetitulo claro className="mt-6">{PAGINA.mantra.antetitulo}</Antetitulo>
+            <p className="mx-auto mt-8 max-w-[42rem] text-balance font-bajada text-[2.4rem] font-medium italic leading-[1.15] sm:text-[3.6rem]">
+              {perfil.mantra}
+            </p>
+            <p className="mt-10 text-crema/80">
+              {nombre}, {PAGINA.mantra.intro}
+            </p>
+            <FasesLunares className="mt-10 text-crema/70" />
           </div>
-        </section>
+        </Hoja>
 
-        <div className="mt-14 text-center print:hidden">
-          <BotonGuardar />
-        </div>
-      </main>
-
-      {/* Next step, according to her sales path (never named on the page) */}
-      <footer className="relative mt-4 bg-oscuro grano px-6 py-16 text-center text-crema print:hidden">
-        <BordeRasgado lado="arriba" color="var(--color-oscuro)" semilla={37} />
-        <div className="mx-auto max-w-[38rem]">
-          <h2 className="titulo">{paso.titulo}</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-crema/85">{paso.texto}</p>
-          {link ? (
+        {/* 10 · Letter */}
+        <Hoja nombre={completo}>
+          <div className="grid items-start gap-10 sm:grid-cols-[minmax(0,1fr)_13rem]">
+            <div>
+              <Antetitulo>{PAGINA.carta.antetitulo}</Antetitulo>
+              <div className="mt-6 space-y-5 text-lg leading-relaxed text-texto">
+                {PAGINA.carta.parrafos.map((p) => (
+                  <p key={p}>{t(p)}</p>
+                ))}
+                <p>{PAGINA.carta.despedida}</p>
+              </div>
+              <Manuscrita className="mt-3 !text-[4.5rem] leading-none text-acento">{PAGINA.carta.firma}</Manuscrita>
+            </div>
+            <Polaroid foto={FOTOS.camisa} sizes="208px" className="relative mx-auto w-44 -rotate-2 sm:w-full" cargarYa />
+          </div>
+          <div className="mt-12 flex flex-col items-center gap-8 text-center print:hidden">
             <a
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mt-8 inline-flex items-center gap-3 rounded-[10px] bg-gradient-to-br from-[#a12323] via-acento to-[#4a0909] px-7 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white ring-1 ring-inset ring-white/15 transition hover:brightness-110"
+              href="#siguiente-nivel"
+              className="inline-flex items-center gap-3 rounded-[10px] bg-gradient-to-br from-[#a12323] via-acento to-[#4a0909] px-7 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white ring-1 ring-inset ring-white/15 transition hover:brightness-110"
             >
-              {paso.boton}
-              <ArrowRight aria-hidden className="h-5 w-5 shrink-0 transition group-hover:translate-x-1" strokeWidth={2.2} />
+              {PAGINA.carta.boton}
+              <ArrowDown aria-hidden className="h-5 w-5 shrink-0" strokeWidth={2.2} />
             </a>
-          ) : (
-            <p className="mt-8"><Texto>[Falta el número de WhatsApp del equipo]</Texto></p>
-          )}
-        </div>
-      </footer>
+            <BotonGuardar nombre={completo} />
+          </div>
+        </Hoja>
+
+        {/* Next step, according to her sales path (never named on the page) */}
+        <Hoja nombre={completo} tono="oscuro" id="siguiente-nivel">
+          <div className="flex flex-col items-center text-center">
+            <Antetitulo claro>{PAGINA.nivel.antetitulo}</Antetitulo>
+            <h2 className="titulo mt-3">{t(paso.titulo)}</h2>
+            <p className="mt-5 max-w-[38rem] text-lg leading-relaxed text-crema/85">{paso.texto}</p>
+            {destino === "curso" ? (
+              <OfertaCurso className="mt-10" />
+            ) : (
+              <ul className="mt-10 w-full max-w-[38rem] border-t border-crema/25 text-left">
+                {ACOMPANAMIENTO.pilares.map((p) => (
+                  <li key={p.numero} className="flex gap-5 border-b border-crema/25 py-5">
+                    <span aria-hidden className="w-8 shrink-0 font-bajada text-3xl italic leading-none text-cielo">{p.numero}</span>
+                    <div>
+                      <h3 className="font-display text-xl font-bold">{p.titulo}</h3>
+                      <p className="mt-1 leading-relaxed text-crema/80"><Texto>{p.texto}</Texto></p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-10 flex w-full justify-center">
+              <BotonDestino destino={destino} link={linkDestino(destino, completo, datos.codigo)} boton={paso.boton} origen="roadmap" />
+            </div>
+          </div>
+        </Hoja>
+      </main>
     </>
   );
 }

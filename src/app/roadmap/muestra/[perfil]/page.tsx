@@ -14,5 +14,6 @@ export default async function MuestraPerfilPage({ params }: PageProps<"/roadmap/
   const { perfil } = await params;
   const roadmap = BORRADOR ? armarRoadmap(perfil) : null;
   if (!roadmap) notFound();
-  return <RoadmapPersonal datos={{ nombre: "Muestra", perfil, camino: "llamada", codigo: "MUESTRA" }} roadmap={roadmap} />;
+  const datos = { nombre: "Muestra Ejemplo", perfil, camino: "llamada", codigo: "MUESTRA", masterclass: "completa", decision: "enero" } as const;
+  return <RoadmapPersonal datos={datos} roadmap={roadmap} />;
 }

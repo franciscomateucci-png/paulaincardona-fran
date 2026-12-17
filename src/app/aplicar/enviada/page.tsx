@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BotonWhatsappAplicacion } from "@/components/aplicar/BotonWhatsappAplicacion";
+import { DestinoAplicacion } from "@/components/aplicar/DestinoAplicacion";
 import { CIERRE_APLICACIONES, ENVIADA } from "@/components/aplicar/contenido";
 import { Franja } from "@/components/agenda/MarcoAgenda";
 import { FOTOS } from "@/components/registro-webinar/fotos";
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// After applying: one single action, writing on WhatsApp to get the roadmap.
+// After applying: one single action, the next step her answers led to (WhatsApp, calendar or course).
 export default function AplicacionEnviadaPage() {
   return (
     <>
@@ -31,9 +31,7 @@ export default function AplicacionEnviadaPage() {
           {ENVIADA.titulo}
         </h1>
         <Manuscrita className="mt-2 text-balance text-acento">{ENVIADA.manuscrita}</Manuscrita>
-        <p className="mt-4 max-w-[32rem] text-[17px] leading-relaxed text-texto">{ENVIADA.texto}</p>
-
-        <BotonWhatsappAplicacion />
+        <DestinoAplicacion />
       </main>
       <Pie despedida="Nos vemos en enero" sello={`Aplicaciones abiertas hasta el ${CIERRE_APLICACIONES}`} />
     </>

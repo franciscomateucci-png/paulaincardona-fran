@@ -2,16 +2,19 @@
 // Lo usan el formulario (navegador) y la acción del servidor: el puntaje SIEMPRE se calcula
 // en el servidor con esta misma lista, así nadie puede mandarse un puntaje inventado.
 //
-// ⚠ PROVISORIO: estas preguntas y los rangos en pesos son un borrador armado con la estrategia
-// del 16/12. Se reemplazan por las finales: cambiar textos, opciones y puntos acá alcanza.
+// Rangos de inversión y destinos: reunión con Santi del 17/12 (pendiente de confirmar con Fran).
 //
 // Cómo se califica:
 //  · Cada opción suma «puntos» (0 a 3). La suma da la temperatura: caliente, tibia o fría.
-//  · La pregunta de inversión define el camino: checkout directo, llamada o llamada de alto ticket.
-//  · Las preguntas de área y de momento definen el perfil del roadmap (3 × 3 = 9). Sus ids son los de
+//  · La pregunta de inversión define el camino (y con él, a dónde va la persona al terminar):
+//      curso        → curso grabado de USD 47 (Whop)
+//      whatsapp     → WhatsApp del equipo, para filtrar
+//      llamada      → agenda una llamada
+//      alto-ticket  → agenda una llamada, marcada como perfil alto (círculo o 1 a 1)
+//  · Las preguntas de área y de patrón definen el roadmap (3 × 3 = 9). Sus ids son los de
 //    src/components/roadmap/perfiles.ts: los textos se cambian libremente, los ids no.
 
-export type Camino = "checkout" | "llamada" | "alto-ticket" | "nutrir";
+export type Camino = "curso" | "whatsapp" | "llamada" | "alto-ticket";
 export type Temperatura = "caliente" | "tibia" | "fria";
 
 export type Opcion = {
@@ -41,12 +44,13 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: "momento",
-    titulo: "¿Cómo estás hoy con esa área?",
+    id: "patron",
+    titulo: "¿Cuál de estas frases te describe mejor?",
+    ayuda: "Elegí la que más te pasa, aunque te identifiques con más de una.",
     opciones: [
-      { id: "estancada", texto: "Estancada: siento que no avanzo", puntos: 3 },
-      { id: "sostener", texto: "Avanzo, pero me cuesta sostenerlo", puntos: 3 },
-      { id: "expandir", texto: "Bastante bien, pero sé que puedo más", puntos: 2 },
+      { id: "infoxicacion", texto: "Consumo mucho contenido y no sé por dónde empezar", puntos: 0 },
+      { id: "entretenimiento", texto: "Hice cursos, rituales y técnicas, pero mi vida sigue igual", puntos: 0 },
+      { id: "sostener", texto: "Arranco con todo y a las semanas lo dejo", puntos: 0 },
     ],
   },
   {
@@ -70,25 +74,26 @@ export const PREGUNTAS: Pregunta[] = [
   {
     id: "inversion",
     titulo: "¿Cuánto estás dispuesta a invertir en vos en tu 2027?",
-    ayuda: "Es para todo el año: no hay respuesta correcta, es para recomendarte el camino que va con vos.",
+    ayuda: "Pensalo para todo el año. No hay respuesta correcta: es para recomendarte el camino que va con vos.",
     opciones: [
-      { id: "hasta-300", texto: "Hasta $300.000", puntos: 1, camino: "checkout" },
-      { id: "300-800", texto: "Entre $300.000 y $800.000", puntos: 2, camino: "llamada" },
-      { id: "mas-800", texto: "Más de $800.000", puntos: 3, camino: "alto-ticket" },
-      { id: "ahora-no", texto: "Hoy no puedo invertir", puntos: 0, camino: "nutrir" },
+      { id: "menos-250", texto: "Menos de USD 250", puntos: 1, camino: "curso" },
+      { id: "250-500", texto: "Entre USD 250 y USD 500", puntos: 2, camino: "whatsapp" },
+      { id: "500-1000", texto: "Entre USD 500 y USD 1.000", puntos: 3, camino: "llamada" },
+      { id: "1000-2000", texto: "Entre USD 1.000 y USD 2.000", puntos: 3, camino: "llamada" },
+      { id: "mas-2000", texto: "Más de USD 2.000", puntos: 3, camino: "alto-ticket" },
     ],
   },
 ];
 
-/** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 12). */
-const UMBRAL = { caliente: 10, tibia: 6 };
+/** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 9). */
+const UMBRAL = { caliente: 8, tibia: 5 };
 
 export type Calificacion = {
   puntos: number;
   maximo: number;
   temperatura: Temperatura;
   camino: Camino;
-  /** Perfil del roadmap, «área-momento»: por ejemplo, «dinero-sostener». */
+  /** Perfil del roadmap, «área-patrón»: por ejemplo, «dinero-sostener». */
   perfil: string;
 };
 
@@ -96,7 +101,7 @@ export type Calificacion = {
 export function calificar(respuestas: Record<string, string>): Calificacion | null {
   let puntos = 0;
   let maximo = 0;
-  let camino: Camino = "nutrir";
+  let camino: Camino | undefined;
 
   for (const pregunta of PREGUNTAS) {
     const opcion = pregunta.opciones.find((o) => o.id === respuestas[pregunta.id]);
@@ -105,9 +110,10 @@ export function calificar(respuestas: Record<string, string>): Calificacion | nu
     maximo += Math.max(...pregunta.opciones.map((o) => o.puntos));
     if (opcion.camino) camino = opcion.camino;
   }
+  if (!camino) return null;
 
   const temperatura: Temperatura = puntos >= UMBRAL.caliente ? "caliente" : puntos >= UMBRAL.tibia ? "tibia" : "fria";
-  return { puntos, maximo, temperatura, camino, perfil: `${respuestas.area}-${respuestas.momento}` };
+  return { puntos, maximo, temperatura, camino, perfil: `${respuestas.area}-${respuestas.patron}` };
 }
 
 /** Pregunta y respuesta en texto, para que el equipo las lea sin tener que traducir ids. */

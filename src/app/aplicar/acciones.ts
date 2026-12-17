@@ -10,7 +10,7 @@ import { crearToken } from "@/lib/roadmap-token";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
 import { buscarPais } from "@/components/registro-webinar/paises";
 import { PREGUNTAS, calificar, respuestasLegibles } from "@/components/aplicar/preguntas";
-import { WHATSAPP, mensajeWhatsapp } from "@/components/aplicar/contenido";
+import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { COOKIE_APLICACION, type DatosCookieAplicacion } from "@/components/aplicar/cookie";
 
 export type EstadoAplicacion = {
@@ -26,7 +26,8 @@ const SITIO = "https://masterclass.paulaincardona.com";
 
 /**
  * Application form: validates, scores on the server (never trusts the browser) and sends the lead
- * with its qualification to the team. Then the person goes to /aplicar/enviada, where WhatsApp opens.
+ * with its qualification to the team. Then the person goes to /aplicar/enviada, which shows her next
+ * step according to her answers: WhatsApp, the calendar or the recorded course.
  *
  * Env vars (Vercel, all optional: without them that step is skipped and logged):
  *   APLICACION_WEBHOOK_URL           where the full application goes (e.g. a GoHighLevel inbound webhook)
@@ -74,14 +75,18 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     perfil: calificacion.perfil,
     camino: calificacion.camino,
     codigo,
+    masterclass: respuestas.masterclass,
+    decision: respuestas.decision,
   });
   const sitio = process.env.VERCEL_ENV === "production" ? SITIO : `http://${cabeceras.get("host")}`;
+  const destino = DESTINO[calificacion.camino];
 
   const aplicacion = {
     codigo,
     fecha: occurredAt.toISOString(),
     ...contacto,
     ...calificacion,
+    destino,
     // The team pastes this link in the WhatsApp chat.
     roadmap_url: token ? `${sitio}/r/${token}` : undefined,
     respuestas: respuestasLegibles(respuestas),
@@ -92,12 +97,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     fbclid: atribucion.fbclid,
   };
 
-  const numero = WHATSAPP[calificacion.camino] || WHATSAPP.general;
-  const linkWhatsapp = numero
-    ? `https://wa.me/${numero}?text=${encodeURIComponent(mensajeWhatsapp(contacto.nombre, codigo))}`
-    : "";
-
-  const cookie: DatosCookieAplicacion = { e: eventId, w: linkWhatsapp };
+  const cookie: DatosCookieAplicacion = { e: eventId, d: destino, w: linkDestino(destino, contacto.nombre, codigo) };
   // base64url: only cookie-safe characters, whatever the link carries.
   const valorCookie = Buffer.from(JSON.stringify(cookie)).toString("base64url");
   (await cookies()).set(COOKIE_APLICACION, valorCookie, { maxAge: 600, path: "/", sameSite: "lax" });

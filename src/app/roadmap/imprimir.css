@@ -1,0 +1,43 @@
+/* Roadmap as PDF («Guardar como PDF»): one full A4 sheet per section, with the same colors as on screen.
+   Each section is a .hoja (src/components/roadmap/Hoja.tsx). */
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  /* Scroll-driven animations would leave pieces half transparent on paper. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .hoja {
+    counter-increment: hoja;
+    display: flex;
+    flex-direction: column;
+    /* «safe»: if a section ever runs long, it is cut at the bottom, never at the top. */
+    justify-content: safe center;
+    /* A hair less than the sheet: rounding must never push out an empty page. */
+    height: 296.5mm;
+    overflow: hidden;
+    break-inside: avoid;
+    break-after: page;
+  }
+  .hoja:last-of-type {
+    break-after: auto;
+  }
+
+  .hoja-pie {
+    position: absolute;
+    inset: auto 16mm 8mm;
+  }
+  .hoja-pie::after {
+    content: counter(hoja);
+  }
+}
