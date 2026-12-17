@@ -86,7 +86,7 @@ export const PREGUNTAS: Pregunta[] = [
 ];
 
 /** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 9). */
-const UMBRAL = { caliente: 8, tibia: 5 };
+export const UMBRAL = { caliente: 8, tibia: 5 };
 
 export type Calificacion = {
   puntos: number;

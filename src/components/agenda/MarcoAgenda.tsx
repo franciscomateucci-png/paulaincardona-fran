@@ -10,12 +10,12 @@ const firma = Pinyon_Script({ subsets: ["latin"], variable: "--font-pinyon", wei
 const serif = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-serif", weight: ["500", "600"], style: "italic" });
 
 /** Page shell for /agenda and /agenda-confirmada: fonts, paper background and the Meta Pixel. */
-export function MarcoAgenda({ children }: { children: ReactNode }) {
+export function MarcoAgenda({ children, pixel = true }: { children: ReactNode; /** Off on internal pages. */ pixel?: boolean }) {
   return (
     <div
       className={`${titulos.variable} ${cuerpo.variable} ${mano.variable} ${firma.variable} ${serif.variable} min-h-screen overflow-x-clip bg-crema grano font-sans text-tinta`}
     >
-      <MetaPixel />
+      {pixel && <MetaPixel />}
       {children}
     </div>
   );
