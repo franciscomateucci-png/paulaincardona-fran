@@ -13,7 +13,7 @@ import {
 import { FOTOS } from "./fotos";
 
 // ⑩ Quién es Paula
-export function QuienEsPaula() {
+export function QuienEsPaula({ subtitulo = PAULA.subtitulo }: { subtitulo?: string } = {}) {
   return (
     <Seccion className="pt-0 md:pt-0">
       <div className="grid items-center gap-14 md:grid-cols-[1fr_minmax(0,27rem)]">
@@ -25,7 +25,7 @@ export function QuienEsPaula() {
             <h2 className="titulo mb-1 mt-2.5">
               {PAULA.titulo}
             </h2>
-            <Manuscrita className="mb-5 text-acento">{PAULA.subtitulo}</Manuscrita>
+            <Manuscrita className="mb-5 text-acento">{subtitulo}</Manuscrita>
             <div className="space-y-4 text-[17px] leading-[1.7] text-texto">
               {PAULA.historia.map((parrafo, i) => (
                 <p key={i}>

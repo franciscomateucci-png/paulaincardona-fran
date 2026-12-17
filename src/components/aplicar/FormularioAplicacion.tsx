@@ -1,0 +1,219 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Globe } from "lucide-react";
+import { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE } from "country-flag-icons/react/3x2";
+import { enviarAplicacion, type EstadoAplicacion } from "@/app/aplicar/acciones";
+import { SierraCampos, recordarPersona } from "@/components/sierra-tracking";
+import { OTRO, PAISES, PAIS_INICIAL, bandera, buscarPais } from "@/components/registro-webinar/paises";
+import { MODAL } from "./contenido";
+import { PREGUNTAS } from "./preguntas";
+
+// Drawn flags (SVG): they look the same everywhere, Windows included, which has no emoji flags.
+const BANDERAS: Record<string, typeof AR> = { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE };
+
+const campoBase =
+  "mt-1.5 rounded-lg border border-tinta bg-white p-3.5 text-base font-normal tracking-normal outline-none transition focus:ring-2 focus:ring-acento/30";
+const campo = `${campoBase} w-full`;
+
+const inicial: EstadoAplicacion = { error: "" };
+const TOTAL = PREGUNTAS.length + 1; // the questions + the contact step
+
+/**
+ * Step-by-step application: one question per screen (tapping an option moves on by itself),
+ * then the contact details. Answers travel as hidden fields; the server scores them.
+ */
+export function FormularioAplicacion() {
+  const [estado, enviar, enviando] = useActionState(enviarAplicacion, inicial);
+  const [paso, setPaso] = useState(0);
+  const [respuestas, setRespuestas] = useState<Record<string, string>>({});
+  const v = estado.valores;
+  const [pais, setPais] = useState(v?.pais ?? PAIS_INICIAL);
+  const elegido = buscarPais(pais);
+  const Bandera = elegido ? BANDERAS[elegido.iso] : undefined;
+
+  const urlLanding = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (urlLanding.current) urlLanding.current.value = window.location.href;
+  }, []);
+
+  // Moves focus to the new step's title, so screen readers and keyboards follow along.
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const primerRender = useRef(true);
+  useEffect(() => {
+    if (primerRender.current) {
+      primerRender.current = false;
+      return;
+    }
+    titulo.current?.focus();
+  }, [paso]);
+
+  const avance = useRef(0);
+  useEffect(() => () => window.clearTimeout(avance.current), []);
+
+  function responder(preguntaId: string, opcionId: string) {
+    setRespuestas((r) => ({ ...r, [preguntaId]: opcionId }));
+    // A short pause so the chosen option is seen marked before moving on.
+    window.clearTimeout(avance.current);
+    avance.current = window.setTimeout(() => setPaso((p) => Math.min(p + 1, PREGUNTAS.length)), 220);
+  }
+
+  const pregunta = PREGUNTAS[paso];
+  const enDatos = paso === PREGUNTAS.length;
+
+  return (
+    <form
+      action={enviar}
+      onSubmit={(e) => recordarPersona(String(new FormData(e.currentTarget).get("email") ?? ""))}
+      className="flex flex-col"
+    >
+      <input ref={urlLanding} type="hidden" name="landing_url" />
+      {/* React resets the form after each submit: the key refills path and UTMs after an error. */}
+      <SierraCampos key={estado.intento ?? 0} />
+      {PREGUNTAS.map((p) => (
+        <input key={p.id} type="hidden" name={`r_${p.id}`} value={respuestas[p.id] ?? ""} />
+      ))}
+
+      {/* Progress: one segment per step */}
+      <div aria-hidden className="flex gap-1.5">
+        {Array.from({ length: TOTAL }, (_, i) => (
+          <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i <= paso ? "bg-acento" : "bg-linea"}`} />
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-gris">
+        {enDatos ? "Último paso" : `${MODAL.progreso} ${paso + 1} de ${PREGUNTAS.length}`}
+      </p>
+
+      {pregunta && (
+        <fieldset key={pregunta.id} className="paso-aplicacion mt-3">
+          <legend className="sr-only">{pregunta.titulo}</legend>
+          <h3 ref={titulo} tabIndex={-1} className="font-display text-[1.3rem] font-bold leading-snug outline-none sm:text-[1.4rem]">
+            {pregunta.titulo}
+          </h3>
+          {pregunta.ayuda && <p className="mt-1.5 text-[14px] leading-snug text-gris">{pregunta.ayuda}</p>}
+          <div className="mt-4 flex flex-col gap-2.5">
+            {pregunta.opciones.map((o) => {
+              const marcada = respuestas[pregunta.id] === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  aria-pressed={marcada}
+                  onClick={() => responder(pregunta.id, o.id)}
+                  className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-[15.5px] leading-snug transition hover:-translate-y-px ${
+                    marcada
+                      ? "border-acento bg-acento/[0.07] font-semibold text-acento"
+                      : "border-tinta/70 bg-white hover:border-acento hover:bg-white"
+                  }`}
+                >
+                  <span
+                    aria-hidden
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
+                      marcada ? "border-acento bg-acento text-white" : "border-tinta/50"
+                    }`}
+                  >
+                    {marcada && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                  </span>
+                  {o.texto}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      {enDatos && (
+        <div className="paso-aplicacion mt-3 flex flex-col gap-3.5">
+          <div>
+            <h3 ref={titulo} tabIndex={-1} className="font-display text-[1.3rem] font-bold leading-snug outline-none sm:text-[1.4rem]">
+              {MODAL.tituloDatos}
+            </h3>
+            <p className="mt-1.5 text-[14px] leading-snug text-gris">{MODAL.ayudaDatos}</p>
+          </div>
+
+          <label className="block">
+            <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Nombre</span>
+            <input name="nombre" required autoComplete="given-name" defaultValue={v?.nombre} className={campo} placeholder="Tu nombre" />
+          </label>
+
+          <label className="block">
+            <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Email</span>
+            <input name="email" type="email" required autoComplete="email" defaultValue={v?.email} className={campo} placeholder="tu@email.com" />
+          </label>
+
+          <div>
+            <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">WhatsApp</span>
+            <div className="flex gap-2">
+              <div className={`${campoBase} relative flex w-[7.5rem] shrink-0 items-center gap-1.5 px-3 focus-within:ring-2 focus-within:ring-acento/30`}>
+                {Bandera ? (
+                  <Bandera aria-hidden className="h-[15px] w-[22px] shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(28,36,48,0.12)]" />
+                ) : (
+                  <Globe aria-hidden className="h-[18px] w-[22px] shrink-0 text-gris" strokeWidth={1.6} />
+                )}
+                <span aria-hidden className="flex-1 text-base tabular-nums">
+                  {elegido ? elegido.prefijo : "Otro"}
+                </span>
+                <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-gris" strokeWidth={1.8} />
+                <select
+                  name="pais"
+                  aria-label="País del WhatsApp"
+                  value={pais}
+                  onChange={(e) => setPais(e.target.value)}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                >
+                  {PAISES.map((p) => (
+                    <option key={p.iso} value={p.iso}>
+                      {`${bandera(p.iso)} ${p.nombre} (${p.prefijo})`}
+                    </option>
+                  ))}
+                  <option value={OTRO}>🌎 Otro país</option>
+                </select>
+              </div>
+              <input
+                name="whatsapp"
+                type="tel"
+                required
+                autoComplete="tel-national"
+                inputMode="tel"
+                defaultValue={v?.whatsapp}
+                className={`${campo} min-w-0`}
+                placeholder="Tu número"
+              />
+            </div>
+          </div>
+
+          {estado.error && (
+            <p role="alert" className="rounded-lg bg-acento/10 px-4 py-2 text-sm font-medium text-acento">
+              {estado.error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={enviando}
+            className={`group relative mt-1 flex w-full cursor-pointer items-center justify-center gap-3 overflow-hidden rounded-[10px] bg-gradient-to-br from-[#a12323] via-acento to-[#4a0909] p-5 text-[15px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_10px_24px_rgb(114_16_16/0.3)] ring-1 ring-inset ring-white/15 transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-wait disabled:opacity-60 ${enviando ? "" : "halo-acento"}`}
+          >
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent" />
+            {!enviando && <span aria-hidden className="reflejo" />}
+            <span className="relative">{enviando ? MODAL.enviando : MODAL.enviar}</span>
+            {!enviando && (
+              <ArrowRight aria-hidden className="empuja relative h-5 w-5 shrink-0 transition group-hover:translate-x-1" strokeWidth={2.2} />
+            )}
+          </button>
+        </div>
+      )}
+
+      {paso > 0 && (
+        <button
+          type="button"
+          onClick={() => setPaso((p) => p - 1)}
+          disabled={enviando}
+          className="mt-4 inline-flex items-center gap-1.5 self-start text-[13px] font-semibold uppercase tracking-[0.1em] text-gris transition hover:text-tinta disabled:opacity-50"
+        >
+          <ArrowLeft aria-hidden className="h-4 w-4" strokeWidth={2} />
+          {MODAL.atras}
+        </button>
+      )}
+    </form>
+  );
+}

@@ -220,7 +220,14 @@ html {
   100% { translate: 260% 0; opacity: 0; }
 }
 
+/* Aplicación paso a paso: cada pregunta entra suave desde la derecha. */
+@keyframes paso-aplicacion {
+  from { opacity: 0; translate: 14px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .paso-aplicacion { animation: paso-aplicacion 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .halo { animation: halo 2.4s ease-out infinite; }
   .halo-acento { animation: halo-acento 2.4s ease-out infinite; }
   .latido { animation: latido 1.8s ease-out infinite; }

@@ -27,6 +27,8 @@ export type RegistroParaMeta = {
   userAgent?: string;
   fbp?: string;
   fbc?: string;
+  /** Meta standard event. Defaults to the webinar sign-up. */
+  eventName?: "CompleteRegistration" | "Lead";
 };
 
 /** Sends the server event. Never throws: a failure is logged and the sign-up is not affected. */
@@ -61,7 +63,7 @@ export async function enviarRegistroAMeta(registro: RegistroParaMeta) {
         access_token: token,
         data: [
           {
-            event_name: "CompleteRegistration",
+            event_name: registro.eventName ?? "CompleteRegistration",
             event_time: Math.floor(registro.occurredAt.getTime() / 1000),
             event_id: registro.eventId,
             action_source: "website",
