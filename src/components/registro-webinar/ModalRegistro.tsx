@@ -35,6 +35,8 @@ export function ModalRegistro() {
     return () => {
       window.removeEventListener(ABRIR_REGISTRO, abrir);
       dialogo.removeEventListener("close", alCerrar);
+      // Submitting redirects and unmounts the open dialog without a "close": unlock the scroll here too.
+      alCerrar();
     };
   }, []);
 
