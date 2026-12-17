@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { datosDeAtribucion } from "@/lib/ingesta";
 import { enviarRegistroAMeta } from "@/lib/meta-capi";
 import { sumarAlGrupo } from "@/lib/mailerlite";
+import { crearToken } from "@/lib/roadmap-token";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
 import { buscarPais } from "@/components/registro-webinar/paises";
 import { PREGUNTAS, calificar, respuestasLegibles } from "@/components/aplicar/preguntas";
@@ -21,6 +22,7 @@ export type EstadoAplicacion = {
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ESPERA_WEBHOOK_MS = 8000;
+const SITIO = "https://masterclass.paulaincardona.com";
 
 /**
  * Application form: validates, scores on the server (never trusts the browser) and sends the lead
@@ -28,7 +30,8 @@ const ESPERA_WEBHOOK_MS = 8000;
  *
  * Env vars (Vercel, all optional: without them that step is skipped and logged):
  *   APLICACION_WEBHOOK_URL           where the full application goes (e.g. a GoHighLevel inbound webhook)
- *   MAILERLITE_GROUP_ID_APLICACION   MailerLite group for applicants
+ *   MAILERLITE_GROUP_ID_APLICACION   MailerLite group for applicants: its automation emails the roadmap
+ *   ROADMAP_SECRET                   encrypts the personal roadmap link (see lib/roadmap-token.ts)
  */
 export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormData): Promise<EstadoAplicacion> {
   const valores = {
@@ -65,11 +68,22 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   const atribucion = await datosDeAtribucion();
   const atribucionSierra = atribucionDe(datos);
 
+  const cabeceras = await headers();
+  const token = crearToken({
+    nombre: contacto.nombre,
+    perfil: calificacion.perfil,
+    camino: calificacion.camino,
+    codigo,
+  });
+  const sitio = process.env.VERCEL_ENV === "production" ? SITIO : `http://${cabeceras.get("host")}`;
+
   const aplicacion = {
     codigo,
     fecha: occurredAt.toISOString(),
     ...contacto,
     ...calificacion,
+    // The team pastes this link in the WhatsApp chat.
+    roadmap_url: token ? `${sitio}/r/${token}` : undefined,
     respuestas: respuestasLegibles(respuestas),
     respuestas_ids: respuestas,
     landing_url: landingUrl,
@@ -94,14 +108,19 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     // The webhook is the only place that gets the score: if it fails, the full application stays in
     // the Vercel logs to load it by hand.
     if (!enviada) console.error(`APLICACION_FALLBACK ${JSON.stringify(aplicacion)}`);
-    const mailerlite = await sumarAlGrupo(contacto, process.env.MAILERLITE_GROUP_ID_APLICACION);
+    const mailerlite = await sumarAlGrupo(contacto, process.env.MAILERLITE_GROUP_ID_APLICACION, {
+      // The email builds its link with this field: https://…/r/{$roadmap}
+      ...(token ? { roadmap: token } : {}),
+      perfil: calificacion.perfil,
+      camino: calificacion.camino,
+      temperatura: calificacion.temperatura,
+    });
     if (!mailerlite.ok) console.warn(`APLICACION_SIN_MAILERLITE ${codigo} ${mailerlite.motivo}`);
   });
   after(() =>
     registrarLead({ id: eventId, email: contacto.email, name: contacto.nombre, phone: contacto.telefono, ...atribucionSierra }),
   );
 
-  const cabeceras = await headers();
   after(() =>
     enviarRegistroAMeta({
       eventId,

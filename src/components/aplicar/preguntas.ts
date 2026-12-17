@@ -8,7 +8,8 @@
 // Cómo se califica:
 //  · Cada opción suma «puntos» (0 a 3). La suma da la temperatura: caliente, tibia o fría.
 //  · La pregunta de inversión define el camino: checkout directo, llamada o llamada de alto ticket.
-//  · La pregunta de área define el perfil del roadmap personalizado.
+//  · Las preguntas de área y de momento definen el perfil del roadmap (3 × 3 = 9). Sus ids son los de
+//    src/components/roadmap/perfiles.ts: los textos se cambian libremente, los ids no.
 
 export type Camino = "checkout" | "llamada" | "alto-ticket" | "nutrir";
 export type Temperatura = "caliente" | "tibia" | "fria";
@@ -19,8 +20,6 @@ export type Opcion = {
   puntos: number;
   /** Solo en la pregunta de inversión. */
   camino?: Camino;
-  /** Solo en la pregunta de área. */
-  perfil?: string;
 };
 
 export type Pregunta = {
@@ -36,20 +35,18 @@ export const PREGUNTAS: Pregunta[] = [
     titulo: "¿Qué área querés transformar primero en tu 2027?",
     ayuda: "Con esto armamos tu roadmap personalizado.",
     opciones: [
-      { id: "dinero", texto: "Dinero y trabajo", puntos: 1, perfil: "dinero" },
-      { id: "vinculos", texto: "Vínculos y pareja", puntos: 1, perfil: "vinculos" },
-      { id: "salud", texto: "Salud y cuerpo", puntos: 1, perfil: "salud" },
-      { id: "todo", texto: "Todo junto: quiero ser otra mujer en 2027", puntos: 2, perfil: "identidad" },
+      { id: "dinero", texto: "Dinero y trabajo", puntos: 0 },
+      { id: "vinculos", texto: "Vínculos y pareja", puntos: 0 },
+      { id: "salud", texto: "Salud y cuerpo", puntos: 0 },
     ],
   },
   {
     id: "momento",
     titulo: "¿Cómo estás hoy con esa área?",
     opciones: [
-      { id: "estancada", texto: "Estancada hace tiempo, ya probé de todo", puntos: 3 },
+      { id: "estancada", texto: "Estancada: siento que no avanzo", puntos: 3 },
       { id: "sostener", texto: "Avanzo, pero me cuesta sostenerlo", puntos: 3 },
-      { id: "bien", texto: "Bastante bien, pero sé que puedo más", puntos: 2 },
-      { id: "empezando", texto: "Recién empiezo a mirarlo", puntos: 1 },
+      { id: "expandir", texto: "Bastante bien, pero sé que puedo más", puntos: 2 },
     ],
   },
   {
@@ -83,14 +80,15 @@ export const PREGUNTAS: Pregunta[] = [
   },
 ];
 
-/** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 14). */
-const UMBRAL = { caliente: 11, tibia: 7 };
+/** Desde cuántos puntos una persona es caliente o tibia (el máximo hoy es 12). */
+const UMBRAL = { caliente: 10, tibia: 6 };
 
 export type Calificacion = {
   puntos: number;
   maximo: number;
   temperatura: Temperatura;
   camino: Camino;
+  /** Perfil del roadmap, «área-momento»: por ejemplo, «dinero-sostener». */
   perfil: string;
 };
 
@@ -99,7 +97,6 @@ export function calificar(respuestas: Record<string, string>): Calificacion | nu
   let puntos = 0;
   let maximo = 0;
   let camino: Camino = "nutrir";
-  let perfil = "identidad";
 
   for (const pregunta of PREGUNTAS) {
     const opcion = pregunta.opciones.find((o) => o.id === respuestas[pregunta.id]);
@@ -107,11 +104,10 @@ export function calificar(respuestas: Record<string, string>): Calificacion | nu
     puntos += opcion.puntos;
     maximo += Math.max(...pregunta.opciones.map((o) => o.puntos));
     if (opcion.camino) camino = opcion.camino;
-    if (opcion.perfil) perfil = opcion.perfil;
   }
 
   const temperatura: Temperatura = puntos >= UMBRAL.caliente ? "caliente" : puntos >= UMBRAL.tibia ? "tibia" : "fria";
-  return { puntos, maximo, temperatura, camino, perfil };
+  return { puntos, maximo, temperatura, camino, perfil: `${respuestas.area}-${respuestas.momento}` };
 }
 
 /** Pregunta y respuesta en texto, para que el equipo las lea sin tener que traducir ids. */

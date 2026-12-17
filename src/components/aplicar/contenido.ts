@@ -65,7 +65,7 @@ export const ROADMAP = {
     { titulo: "Vínculos", texto: "pareja, familia y vos" },
     { titulo: "Salud", texto: "tu cuerpo y tu energía" },
   ],
-  perfiles: "[9] perfiles posibles: el tuyo sale de tus respuestas.",
+  perfiles: "9 perfiles posibles: el tuyo sale de tus respuestas.",
 };
 
 /** Bajo el nombre de Paula, en «Quién es Paula» (en el registro dice «y si no me conocés…»). */
@@ -148,7 +148,7 @@ export const ENVIADA = {
   antetitulo: "Aplicación recibida",
   titulo: "¡Gracias por aplicar!",
   manuscrita: "tu roadmap ya se está armando",
-  texto: "Último paso: escribinos por WhatsApp para recibir tu roadmap 2027 personalizado. El mensaje ya está listo, solo tenés que enviarlo.",
+  texto: "Último paso: escribinos por WhatsApp y recibí ahora tu roadmap 2027 personalizado. El mensaje ya está listo, solo tenés que enviarlo. En un rato también te llega por mail.",
   boton: "Recibir mi roadmap",
   botonBajada: "Se abre WhatsApp con el mensaje listo",
   sinWhatsapp: "[Falta el número de WhatsApp del equipo]",
