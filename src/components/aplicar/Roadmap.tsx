@@ -1,4 +1,4 @@
-import { Antetitulo, BordeRasgado, Destellos, Luna, SelloCircular, Texto } from "@/components/registro-webinar/ui";
+import { Antetitulo, BordeRasgado, Destellos, Luna, SelloCircular } from "@/components/registro-webinar/ui";
 import { BotonAplicar } from "./BotonAplicar";
 import { ROADMAP } from "./contenido";
 
@@ -25,7 +25,7 @@ export function Roadmap() {
         {/* The roadmap, drawn as a paper sheet */}
         <div className="aparece relative mx-auto w-full max-w-[25rem]">
           <SelloCircular texto="TU ROADMAP 2027 ✦ PARA VOS ✦" className="gira absolute -right-5 -top-8 z-10 h-24 w-24 md:-right-8" />
-          <div className="rotate-[1.5deg] rounded-[6px] bg-papel p-6 text-tinta shadow-[0_18px_40px_rgba(0,0,0,0.35)] sm:p-7">
+          <div className="tarjeta-viva rotate-[1.5deg] rounded-[6px] bg-papel p-6 text-tinta shadow-[0_18px_40px_rgba(0,0,0,0.35)] sm:p-7">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-acento">{ROADMAP.etiqueta}</p>
             <p className="mt-1 font-display text-2xl font-black">Roadmap 2027</p>
             <div className="mt-4 h-px bg-linea" />
@@ -40,9 +40,6 @@ export function Roadmap() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[13px] leading-snug text-gris">
-              <Texto>{ROADMAP.perfiles}</Texto>
-            </p>
           </div>
         </div>
       </div>

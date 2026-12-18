@@ -17,7 +17,8 @@ export const ENCABEZADO = {
   titulo: "Implementemos juntas tu 2027",
   bajada:
     "En la masterclass viste el camino. Ahora te acompaño a recorrerlo: [3 meses] cerca tuyo para que lo que aprendiste se vuelva tu vida, y no se quede en una noche de inspiración.",
-  bajoBoton: "Aplicá en 5 minutos y recibí tu roadmap personalizado de regalo.",
+  /** Debajo del botón, en el inicio y en el cierre. */
+  sellos: ["Aplicás en 5 minutos", "Tu roadmap personalizado, de regalo"],
   anotacion: "tu regalo te espera",
   cierre: `Aplicaciones abiertas hasta el ${CIERRE_APLICACIONES}`,
 };
@@ -68,7 +69,6 @@ export const ROADMAP = {
     { titulo: "Amor", texto: "pareja, familia y vos" },
     { titulo: "Propósito", texto: "lo que viniste a hacer" },
   ],
-  perfiles: "9 perfiles posibles: el tuyo sale de tus respuestas.",
 };
 
 /** Bajo el nombre de Paula, en «Quién es Paula» (en el registro dice «y si no me conocés…»). */

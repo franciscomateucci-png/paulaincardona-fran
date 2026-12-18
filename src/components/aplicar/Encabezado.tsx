@@ -1,6 +1,7 @@
 import { FOTOS } from "@/components/registro-webinar/fotos";
-import { Antetitulo, Bajada, Destello, Destellos, Estrella, Flecha, Polaroid, Texto } from "@/components/registro-webinar/ui";
+import { Antetitulo, Destello, Destellos, Estrella, Flecha, Polaroid, Texto } from "@/components/registro-webinar/ui";
 import { BotonAplicar } from "./BotonAplicar";
+import { SellosAplicacion } from "./SellosAplicacion";
 import { ENCABEZADO } from "./contenido";
 
 // Hero. Phone: Paula's photos first (compact), then headline and button. Desktop: text left, photos right.
@@ -41,21 +42,13 @@ export function Encabezado() {
             <span className="text-acento">2027</span>
             {despues}
           </h1>
-          <Bajada className="mx-auto mt-4 max-w-[34rem] text-texto lg:mx-0">
+          <p className="mx-auto mt-5 max-w-[34rem] text-pretty text-[17px] leading-relaxed text-texto sm:text-lg lg:mx-0">
             <Texto>{ENCABEZADO.bajada}</Texto>
-          </Bajada>
+          </p>
 
-          <div className="mt-7 flex flex-col items-center gap-3 lg:items-start">
+          <div className="mt-7 flex flex-col items-center gap-4 lg:items-start">
             <BotonAplicar className="w-full sm:w-auto" />
-            <p className="max-w-[26rem] text-[13.5px] leading-snug text-gris">{ENCABEZADO.bajoBoton}</p>
-            {/* On phones the strip on top already says it */}
-            <p className="hidden items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-acento sm:inline-flex">
-              <span aria-hidden className="relative flex h-2 w-2 shrink-0">
-                <span className="latido absolute inset-0 rounded-full bg-acento" />
-                <span className="relative h-2 w-2 rounded-full bg-acento" />
-              </span>
-              {ENCABEZADO.cierre}
-            </p>
+            <SellosAplicacion izquierda />
           </div>
         </div>
       </div>

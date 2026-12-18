@@ -14,8 +14,8 @@ export function Acompanamiento() {
 
       <ol className="mt-12 grid gap-11 md:grid-cols-3 md:gap-6">
         {ACOMPANAMIENTO.pilares.map((p) => (
-          <li key={p.numero} className="aparece relative rounded-[18px] border border-tinta bg-papel px-6 pb-7 pt-9 text-center">
-            <span className="absolute left-1/2 top-0 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-tinta bg-crema font-bajada text-xl font-semibold italic">
+          <li key={p.numero} className="aparece tarjeta-viva relative rounded-[18px] border border-tinta bg-papel px-6 pb-7 pt-9 text-center">
+            <span className="numero-gira absolute left-1/2 top-0 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-tinta bg-crema font-bajada text-xl font-semibold italic">
               {p.numero}
             </span>
             <p className="font-display text-xl font-bold">{p.titulo}</p>

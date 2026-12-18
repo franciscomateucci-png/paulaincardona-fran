@@ -12,7 +12,7 @@ export function ParaQuien() {
           <ul className="mt-5 space-y-4">
             {PARA_QUIEN.si.items.map((item) => (
               <li key={item} className="flex gap-3 leading-relaxed text-texto">
-                <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-acento text-white">
+                <span aria-hidden className="marca mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-acento text-white">
                   <Check className="h-3.5 w-3.5" strokeWidth={3} />
                 </span>
                 {item}

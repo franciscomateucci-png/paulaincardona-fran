@@ -15,8 +15,8 @@ export function Problema() {
         {PROBLEMA.dolores.map((dolor, i) => (
           <li
             key={dolor}
-            className={`aparece rounded-[14px] border border-tinta bg-papel p-5 text-[16.5px] leading-relaxed text-texto shadow-[4px_4px_0_var(--color-cielo)] ${
-              i % 2 ? "sm:rotate-[0.6deg]" : "sm:-rotate-[0.6deg]"
+            className={`aparece tarjeta-viva rounded-[14px] border border-tinta bg-papel p-5 text-[16.5px] leading-relaxed text-texto shadow-[4px_4px_0_var(--color-cielo)] ${
+              i % 2 ? "aparece-tarde sm:rotate-[0.6deg]" : "sm:-rotate-[0.6deg]"
             }`}
           >
             <span aria-hidden className="mb-2 block font-bajada text-3xl leading-none text-acento">

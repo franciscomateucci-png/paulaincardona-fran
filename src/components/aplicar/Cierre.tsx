@@ -1,6 +1,7 @@
 import { Destello, Destellos, FasesLunares, Manuscrita } from "@/components/registro-webinar/ui";
 import { BotonAplicar } from "./BotonAplicar";
-import { CIERRE, ENCABEZADO } from "./contenido";
+import { CIERRE } from "./contenido";
+import { SellosAplicacion } from "./SellosAplicacion";
 
 // Last call before the footer: one idea, one button, the real deadline.
 export function Cierre() {
@@ -12,10 +13,9 @@ export function Cierre() {
         <FasesLunares animada className="text-tinta" />
         <h2 className="titulo mt-8">{CIERRE.titulo}</h2>
         <Manuscrita className="mt-1 text-acento">{CIERRE.subtitulo}</Manuscrita>
-        <div className="mt-8 flex flex-col items-center gap-3">
+        <div className="mt-8 flex flex-col items-center gap-4">
           <BotonAplicar className="w-full sm:w-auto" />
-          <p className="text-[13.5px] text-gris">{ENCABEZADO.bajoBoton}</p>
-          <p className="text-balance text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em] text-acento">✦ {ENCABEZADO.cierre} ✦</p>
+          <SellosAplicacion />
         </div>
       </div>
     </section>

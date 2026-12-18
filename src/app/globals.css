@@ -226,8 +226,48 @@ html {
   to { opacity: 1; translate: 0 0; }
 }
 
+/* /aplicar: sellos bajo el botón, línea que une los pasos y marcas de «para vos». */
+:root {
+  --curva-sale: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes entra {
+  from { opacity: 0; translate: 0 8px; }
+}
+@keyframes une-x {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes une-y {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes marca {
+  from { opacity: 0; scale: 0.7; }
+  to { opacity: 1; scale: 1; }
+}
+/* Acceso al roadmap: las hojas de atrás se abren en abanico desde la tapa. */
+@keyframes abanico {
+  from { opacity: 0; rotate: 0deg; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .paso-aplicacion { animation: paso-aplicacion 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .entra { animation: entra 0.5s var(--retraso, 0ms) var(--curva-sale) both; }
+  .abanico { animation: abanico 0.7s var(--retraso, 0ms) var(--curva-sale) both; }
+  .flecha-empuja { transition: translate 0.2s var(--curva-sale); }
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .flecha-empuja { translate: 3px 0; }
+  }
+
+  /* Tarjetas: con el mouse encima se enderezan y suben apenas. En el celular no hay hover. */
+  .tarjeta-viva { transition: rotate 0.25s var(--curva-sale), transform 0.25s var(--curva-sale); }
+  .numero-gira { transition: rotate 0.25s var(--curva-sale); }
+  @media (hover: hover) and (pointer: fine) {
+    /* En dos reglas separadas: Lightning CSS borra `rotate` si comparte regla con `transform`. */
+    .tarjeta-viva:hover { rotate: 0deg; }
+    .tarjeta-viva:hover .numero-gira { rotate: -12deg; }
+    .tarjeta-viva:hover { transform: translateY(-4px); }
+  }
   .halo { animation: halo 2.4s ease-out infinite; }
   .halo-acento { animation: halo-acento 2.4s ease-out infinite; }
   .latido { animation: latido 1.8s ease-out infinite; }
@@ -259,6 +299,25 @@ html {
       animation: flota linear both;
       animation-timeline: view();
       animation-range: cover;
+    }
+    /* La de la derecha llega un poco después: no entran las dos de golpe. */
+    .aparece.aparece-tarde { animation-range: entry 15% entry 85%; }
+    /* Línea punteada entre los pasos: se dibuja con el scroll (en desktop, la segunda después). */
+    .une-x {
+      animation: une-x linear both;
+      animation-timeline: view();
+      animation-range: cover 30% cover 50%;
+    }
+    .une-x.une-tarde { animation-range: cover 45% cover 65%; }
+    .une-y {
+      animation: une-y linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 50%;
+    }
+    .marca {
+      animation: marca linear both;
+      animation-timeline: view();
+      animation-range: entry 70% cover 30%;
     }
     @media (hover: none) {
       .foto-viva {
