@@ -253,7 +253,8 @@ export const PAULA = {
     "Hasta que entendí algo que me cambió la vida: la única manera de manifestar la vida de tus sueños es renunciar. Más de la mitad de lo que manifesté nunca estuvo en mi vision board. Hoy soy mentora de Manifestación Avanzada y fundadora de MAG, la academia donde ya se formaron más de 16.000 alumnas.",
   ],
   numeros: [
-    { valor: "388 mil", texto: "seguidoras" },
+    // Suma de Instagram, TikTok y YouTube; mismo dato que PRUEBA.seguidores.
+    { valor: PRUEBA.seguidores, texto: "seguidoras" },
     { valor: "+16.000", texto: "alumnas" },
   ],
   foto: "Foto grande de Paula",
