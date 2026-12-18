@@ -32,8 +32,9 @@ export default function AgendaPage() {
             <header className="text-center lg:text-left">
               <div className="relative mx-auto w-40 sm:w-48 lg:mx-0">
                 <Polaroid
-                  foto={FOTOS.retrato}
+                  foto={FOTOS.cafe}
                   sizes="(min-width: 640px) 192px, 160px"
+                  posicion="50% 28%"
                   className="relative -rotate-3"
                   cargarYa
                 />
