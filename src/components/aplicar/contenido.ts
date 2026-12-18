@@ -16,7 +16,7 @@ export const ENCABEZADO = {
   // «2027» va resaltado en bordó.
   titulo: "Implementemos juntas tu 2027",
   bajada:
-    "En la masterclass viste el camino. Ahora te acompaño a recorrerlo: [3 meses] cerca tuyo para que lo que aprendiste se vuelva tu vida, y no se quede en una noche de inspiración.",
+    "En la masterclass viste el camino. Ahora te acompaño a recorrerlo, para que lo que aprendiste se vuelva tu vida y no se quede en una noche de inspiración.",
   /** Debajo del botón, en el inicio y en el cierre. */
   sellos: ["Aplicás en 5 minutos", "Tu roadmap personalizado, de regalo"],
   anotacion: "tu regalo te espera",
@@ -35,6 +35,7 @@ export const PROBLEMA = {
   remate: "No te falta información. Te falta acompañamiento.",
 };
 
+// Hay varios tickets: la duración y los encuentros en vivo dependen del producto, así que acá no se prometen.
 export const ACOMPANAMIENTO = {
   antetitulo: "Implementación 2027",
   titulo: "No es otro curso. Es hacerlo juntas.",
@@ -43,7 +44,7 @@ export const ACOMPANAMIENTO = {
     {
       numero: "I",
       titulo: "Acompañamiento cercano",
-      texto: "[3 meses] conmigo y con mi equipo desde enero, para que no la sueltes justo cuando cuesta.",
+      texto: "Conmigo y con mi equipo desde enero, para que no lo sueltes justo cuando cuesta.",
     },
     {
       numero: "II",
@@ -53,7 +54,7 @@ export const ACOMPANAMIENTO = {
     {
       numero: "III",
       titulo: "Sostener la frecuencia",
-      texto: "Una comunidad de mujeres en el mismo camino y [encuentros en vivo] para volver a tu centro.",
+      texto: "Una comunidad de mujeres en el mismo camino, para volver a tu centro cada vez que haga falta.",
     },
   ],
 };
@@ -116,7 +117,7 @@ export const PREGUNTAS_FRECUENTES = {
     },
     {
       pregunta: "¿Se puede pagar en cuotas?",
-      respuesta: "[Sí: hasta 12 cuotas con tarjeta y con Mercado Pago.]",
+      respuesta: "Sí, podés pagar en cuotas. Te contamos las opciones cuando veamos juntas tu camino.",
     },
     { pregunta: "¿Cuándo empieza?", respuesta: "En enero de 2027." },
     {
