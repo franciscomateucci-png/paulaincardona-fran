@@ -7,7 +7,7 @@ import { enviarAplicacion, type EstadoAplicacion } from "@/app/aplicar/acciones"
 import { SierraCampos, recordarPersona } from "@/components/sierra-tracking";
 import { OTRO, PAISES, PAIS_INICIAL, bandera, buscarPais } from "@/components/registro-webinar/paises";
 import { MODAL } from "./contenido";
-import { PREGUNTAS } from "./preguntas";
+import { PREGUNTAS, SEPARADOR, type Pregunta } from "./preguntas";
 
 // Drawn flags (SVG): they look the same everywhere, Windows included, which has no emoji flags.
 const BANDERAS: Record<string, typeof AR> = { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY, SV, US, UY, VE };
@@ -20,8 +20,9 @@ const inicial: EstadoAplicacion = { error: "" };
 const TOTAL = PREGUNTAS.length + 1; // the questions + the contact step
 
 /**
- * Step-by-step application: one question per screen (tapping an option moves on by itself),
- * then the contact details. Answers travel as hidden fields; the server scores them.
+ * Step-by-step application: one question per screen, then the contact details. A single-choice
+ * question moves on by itself; multiple-choice and open ones have a «Siguiente» button. Answers
+ * travel as hidden fields (several options joined by commas); the server checks and scores them.
  */
 export function FormularioAplicacion() {
   const [estado, enviar, enviando] = useActionState(enviarAplicacion, inicial);
@@ -51,11 +52,14 @@ export function FormularioAplicacion() {
   const avance = useRef(0);
   useEffect(() => () => window.clearTimeout(avance.current), []);
 
-  function responder(preguntaId: string, opcionId: string) {
-    setRespuestas((r) => ({ ...r, [preguntaId]: opcionId }));
-    // A short pause so the chosen option is seen marked before moving on.
+  function anotar(preguntaId: string, valor: string) {
+    setRespuestas((r) => ({ ...r, [preguntaId]: valor }));
+  }
+
+  function siguiente(pausa = 0) {
+    // With a single choice, a short pause so the chosen option is seen marked before moving on.
     window.clearTimeout(avance.current);
-    avance.current = window.setTimeout(() => setPaso((p) => Math.min(p + 1, PREGUNTAS.length)), 220);
+    avance.current = window.setTimeout(() => setPaso((p) => Math.min(p + 1, PREGUNTAS.length)), pausa);
   }
 
   const pregunta = PREGUNTAS[paso];
@@ -91,34 +95,12 @@ export function FormularioAplicacion() {
             {pregunta.titulo}
           </h3>
           {pregunta.ayuda && <p className="mt-1.5 text-[14px] leading-snug text-gris">{pregunta.ayuda}</p>}
-          <div className="mt-4 flex flex-col gap-2.5">
-            {pregunta.opciones.map((o) => {
-              const marcada = respuestas[pregunta.id] === o.id;
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  aria-pressed={marcada}
-                  onClick={() => responder(pregunta.id, o.id)}
-                  className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-[15.5px] leading-snug transition hover:-translate-y-px ${
-                    marcada
-                      ? "border-acento bg-acento/[0.07] font-semibold text-acento"
-                      : "border-tinta/70 bg-white hover:border-acento hover:bg-white"
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
-                      marcada ? "border-acento bg-acento text-white" : "border-tinta/50"
-                    }`}
-                  >
-                    {marcada && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                  </span>
-                  {o.texto}
-                </button>
-              );
-            })}
-          </div>
+          <Respuesta
+            pregunta={pregunta}
+            valor={respuestas[pregunta.id] ?? ""}
+            onCambio={(valor) => anotar(pregunta.id, valor)}
+            onSeguir={siguiente}
+          />
         </fieldset>
       )}
 
@@ -215,5 +197,104 @@ export function FormularioAplicacion() {
         </button>
       )}
     </form>
+  );
+}
+
+const OPCION = "flex w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-[15.5px] leading-snug transition hover:-translate-y-px";
+const MARCADA = "border-acento bg-acento/[0.07] font-semibold text-acento";
+const LIBRE = "border-tinta/70 bg-white hover:border-acento hover:bg-white";
+
+/** The answer area of one question: options to tap, options to check, or a text box. */
+function Respuesta({
+  pregunta,
+  valor,
+  onCambio,
+  onSeguir,
+}: {
+  pregunta: Pregunta;
+  valor: string;
+  onCambio: (valor: string) => void;
+  onSeguir: (pausa?: number) => void;
+}) {
+  if (pregunta.tipo === "abierta") {
+    const largo = valor.trim().length;
+    return (
+      <div className="mt-4">
+        <textarea
+          aria-label={pregunta.titulo}
+          value={valor}
+          onChange={(e) => onCambio(e.target.value.slice(0, pregunta.maximo))}
+          maxLength={pregunta.maximo}
+          rows={5}
+          placeholder={pregunta.ejemplo}
+          className={`${campo} resize-none leading-relaxed`}
+        />
+        <p className="mt-1 text-right text-xs tabular-nums text-gris">
+          {valor.length} / {pregunta.maximo}
+        </p>
+        <BotonSiguiente activo={largo >= pregunta.minimo} onClick={() => onSeguir()} />
+      </div>
+    );
+  }
+
+  const elegidas = valor ? valor.split(SEPARADOR) : [];
+  const multiple = pregunta.tipo === "multiple";
+
+  function tocar(id: string, sola?: boolean) {
+    if (!multiple) {
+      onCambio(id);
+      onSeguir(220);
+      return;
+    }
+    const sinSolas = elegidas.filter((e) => !pregunta.opciones.find((o) => o.id === e)?.sola);
+    const nuevas = elegidas.includes(id) ? elegidas.filter((e) => e !== id) : sola ? [id] : [...sinSolas, id];
+    onCambio(nuevas.join(SEPARADOR));
+  }
+
+  return (
+    <>
+      <div className="mt-4 flex flex-col gap-2.5">
+        {pregunta.opciones.map((o) => {
+          const marcada = elegidas.includes(o.id);
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={marcada}
+              onClick={() => tocar(o.id, o.sola)}
+              className={`${OPCION} ${marcada ? MARCADA : LIBRE}`}
+            >
+              <span
+                aria-hidden
+                className={`flex h-5 w-5 shrink-0 items-center justify-center border transition ${multiple ? "rounded-md" : "rounded-full"} ${
+                  marcada ? "border-acento bg-acento text-white" : "border-tinta/50"
+                }`}
+              >
+                {marcada && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+              </span>
+              <span>
+                {o.texto}
+                {o.detalle && <span className={`mt-0.5 block text-[14px] font-normal ${marcada ? "text-acento/80" : "text-gris"}`}>{o.detalle}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {multiple && <BotonSiguiente activo={elegidas.length > 0} onClick={() => onSeguir()} />}
+    </>
+  );
+}
+
+function BotonSiguiente({ activo, onClick }: { activo: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      disabled={!activo}
+      onClick={onClick}
+      className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-tinta px-5 py-3.5 text-[14px] font-semibold uppercase tracking-[0.1em] text-white transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      {MODAL.siguiente}
+      <ArrowRight aria-hidden className="h-4 w-4" strokeWidth={2.2} />
+    </button>
   );
 }

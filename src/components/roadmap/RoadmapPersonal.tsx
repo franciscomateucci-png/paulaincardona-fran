@@ -1,7 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { salir } from "@/app/roadmap/acciones";
 import { BotonDestino } from "@/components/aplicar/BotonDestino";
-import { OfertaCurso } from "@/components/aplicar/OfertaCurso";
 import { ACOMPANAMIENTO, DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { FOTOS } from "@/components/registro-webinar/fotos";
 import { Antetitulo, Bajada, Constelacion, Destellos, Estrella, FasesLunares, Logo, Manuscrita, Polaroid, Texto } from "@/components/registro-webinar/ui";
@@ -11,30 +10,38 @@ import { Bucle, Curvas } from "./Dibujos";
 import { Hoja } from "./Hoja";
 import { PlanTresMeses } from "./PlanTresMeses";
 import { PracticaDiaria } from "./PracticaDiaria";
-import { PAGINA, PROXIMO_PASO, personalizar } from "./contenido";
-import { BORRADOR, MESES, SOBRE_DECISION, SOBRE_MASTERCLASS, type Roadmap } from "./perfiles";
+import { PAGINA, PROXIMO_PASO, personalizar, recortar } from "./contenido";
+import { BLOQUEOS, BORRADOR, FALTA, MESES, SIGUE, fraseIntentos, textoOpcion, type Respuestas, type Roadmap } from "./perfiles";
 
 const ETIQUETA = "text-xs font-semibold uppercase tracking-[0.2em]";
 
 /**
- * The personal roadmap. Every section is a strip on screen and a sheet in the PDF: what she told us,
- * her pattern, its loop, what she lets go, the plan, the decision, the daily practice and the next step.
+ * The personal roadmap. Every section is a strip on screen and a sheet in the PDF: what she told us
+ * (in her own words), her diagnosis and level, what holds her back, the loop, the files, the plan, the
+ * decision, the daily practice, the two ways, the mantra, the letter and the next step.
+ * Without saved answers it still shows: the quotes and «what holds you back» are left out.
  */
-export function RoadmapPersonal({ datos, roadmap }: { datos: DatosRoadmap; roadmap: Roadmap }) {
-  const { perfil, area, patron, frase } = roadmap;
+export function RoadmapPersonal({ datos, roadmap, respuestas }: { datos: DatosRoadmap; roadmap: Roadmap; respuestas: Respuestas }) {
+  const { perfil, area, nivel } = roadmap;
   const completo = datos.nombre;
   const nombre = completo.split(/\s+/)[0];
-  const t = (texto: string) => personalizar(texto, { nombre, area: area.enFrase });
+  const t = (texto: string) => personalizar(texto, { nombre, area: area.enFrase, nivel: nivel.nombre.toLowerCase() });
 
   const paso = PROXIMO_PASO[datos.camino];
   const destino = DESTINO[datos.camino];
+  const link = linkDestino(destino, completo, datos.codigo);
   const meses = MESES.map((m, i) => ({
     ...m,
-    foco: patron.meses[i].foco,
-    texto: patron.meses[i].texto,
-    acciones: [patron.meses[i].accion, ...area.acciones[i]],
+    foco: nivel.meses[i].foco,
+    texto: nivel.meses[i].texto,
+    acciones: [nivel.meses[i].accion, ...area.acciones[i]],
   }));
-  const detalles = [SOBRE_MASTERCLASS[datos.masterclass ?? ""], SOBRE_DECISION[datos.decision ?? ""]].filter(Boolean);
+  const { deseo, dolor, diciembre, bloqueos, intentos, falta, sigue } = respuestas;
+  const contaste = Boolean(deseo || dolor);
+
+  // Sections are numbered in the order they show, so the numbers never skip.
+  const orden = ["contaste", "diagnostico", "nivel", ...(bloqueos.length ? ["frenos"] : []), "bucle", "archivos", "plan", "decision", "dia", "futuro", "mantra", "carta"];
+  const n = (id: string) => `${String(orden.indexOf(id) + 1).padStart(2, "0")} · `;
 
   return (
     <>
@@ -84,40 +91,52 @@ export function RoadmapPersonal({ datos, roadmap }: { datos: DatosRoadmap; roadm
           <FasesLunares className="mt-12 text-acero print:mt-[22mm]" />
         </Hoja>
 
-        {/* 01 · What she told us */}
+        {/* What she told us, in her own words */}
         <Hoja nombre={completo} tono="papel">
-          <Antetitulo>{PAGINA.lectura.antetitulo}</Antetitulo>
-          <h2 className="titulo mt-3">{t(PAGINA.lectura.titulo)}</h2>
-          <p className="mt-6 text-lg leading-relaxed text-texto">
-            {t(PAGINA.lectura.area)} {PAGINA.lectura.frase}
+          <Antetitulo>{n("contaste")}{PAGINA.contaste.antetitulo}</Antetitulo>
+          <h2 className="titulo mt-3">{t(PAGINA.contaste.titulo)}</h2>
+          {contaste ? (
+            <div className="mt-8 space-y-8">
+              {deseo && <Cita titulo={PAGINA.contaste.deseo} texto={deseo} />}
+              {dolor && <Cita titulo={PAGINA.contaste.dolor} texto={dolor} />}
+            </div>
+          ) : (
+            <p className="mt-6 text-lg leading-relaxed text-texto">{t(PAGINA.contaste.sinRespuestas)}</p>
+          )}
+          <p className="mt-10 font-display text-xl font-black leading-snug sm:text-2xl">
+            {PAGINA.contaste.remate[0]} <span className="text-acento">{PAGINA.contaste.remate[1]}</span>
           </p>
-          <blockquote className="mt-6 border-l-4 border-acento pl-5 sm:pl-7">
-            <Bajada className="text-balance">«{frase}»</Bajada>
-          </blockquote>
+        </Hoja>
+
+        {/* Diagnosis */}
+        <Hoja nombre={completo}>
+          <Antetitulo>{n("diagnostico")}{PAGINA.diagnostico.antetitulo}</Antetitulo>
+          <h2 className="titulo mt-3">{PAGINA.diagnostico.titulo}</h2>
+          <p className="mt-6 text-lg leading-relaxed text-texto">{t(PAGINA.diagnostico.nivel)}</p>
           <div className="mt-8 rounded-[18px] border border-tinta bg-crema p-6 shadow-[5px_5px_0_var(--color-cielo)] sm:p-8">
             <h3 className="font-display text-[1.7rem] font-black leading-tight sm:text-4xl">{perfil.nombre}</h3>
             <p className="mt-3 text-lg leading-relaxed text-texto">{perfil.descripcion}</p>
           </div>
-          {detalles.length > 0 && <p className="mt-8 leading-relaxed text-texto">{detalles.join(" ")}</p>}
+          {intentos.length > 0 && <p className="mt-8 leading-relaxed text-texto">{fraseIntentos(intentos)}</p>}
           <p className="mt-8 font-display text-xl font-black leading-snug sm:text-2xl">
-            {PAGINA.lectura.remate[0]} <span className="text-acento">{PAGINA.lectura.remate[1]}</span>
+            {PAGINA.diagnostico.remate[0]} <span className="text-acento">{PAGINA.diagnostico.remate[1]}</span>
           </p>
           <p className="mt-10 border-t border-linea pt-5 text-[15px] leading-relaxed text-gris">
-            <strong className="text-tinta">{PAGINA.lectura.instruccionTitulo}.</strong> {PAGINA.lectura.instruccion}
+            <strong className="text-tinta">{PAGINA.diagnostico.instruccionTitulo}.</strong> {PAGINA.diagnostico.instruccion}
           </p>
         </Hoja>
 
-        {/* 02 · Her pattern */}
-        <Hoja nombre={completo}>
-          <Antetitulo>{PAGINA.patron.antetitulo}</Antetitulo>
+        {/* Her level */}
+        <Hoja nombre={completo} tono="papel">
+          <Antetitulo>{n("nivel")}{PAGINA.nivel.antetitulo}</Antetitulo>
           <h2 className="mt-3">
-            <span className="block text-lg text-gris">{PAGINA.patron.titulo}</span>
-            <span className="titulo block text-acento">{patron.nombre}</span>
+            <span className="block text-lg text-gris">{PAGINA.nivel.titulo}</span>
+            <span className="titulo block text-acento">{nivel.nombre}</span>
           </h2>
-          <Bajada className="mt-5 text-texto">{patron.descripcion}</Bajada>
-          <h3 className={`${ETIQUETA} mt-10`}>{PAGINA.patron.vivis}</h3>
+          <Bajada className="mt-5 text-texto">{nivel.descripcion}</Bajada>
+          <h3 className={`${ETIQUETA} mt-10`}>{PAGINA.nivel.vivis}</h3>
           <ul className="mt-3 border-t border-tinta">
-            {patron.vivis.map((texto) => (
+            {nivel.vivis.map((texto) => (
               <li key={texto} className="flex items-start gap-3.5 border-b border-linea py-4 text-lg leading-snug">
                 <Estrella className="mt-1 text-acento" />
                 {texto}
@@ -126,31 +145,49 @@ export function RoadmapPersonal({ datos, roadmap }: { datos: DatosRoadmap; roadm
           </ul>
           <div className="mt-10 grid gap-5 sm:grid-cols-2">
             <article className="rounded-[18px] bg-cielo p-6">
-              <h3 className={ETIQUETA}>{PAGINA.patron.protege}</h3>
-              <p className="mt-2 text-lg leading-snug">{patron.protege}</p>
+              <h3 className={ETIQUETA}>{PAGINA.nivel.protege}</h3>
+              <p className="mt-2 text-lg leading-snug">{nivel.protege}</p>
             </article>
             <article className="rounded-[18px] bg-acento p-6 text-crema">
-              <h3 className={`${ETIQUETA} text-linea`}>{PAGINA.patron.cuesta}</h3>
-              <p className="mt-2 text-lg leading-snug">{patron.cuesta}</p>
+              <h3 className={`${ETIQUETA} text-linea`}>{PAGINA.nivel.cuesta}</h3>
+              <p className="mt-2 text-lg leading-snug">{nivel.cuesta}</p>
             </article>
           </div>
         </Hoja>
 
-        {/* 03 · The loop */}
+        {/* What holds her back: only the ones she ticked */}
+        {bloqueos.length > 0 && (
+          <Hoja nombre={completo}>
+            <Antetitulo>{n("frenos")}{PAGINA.frenos.antetitulo}</Antetitulo>
+            <h2 className="titulo mt-3">{PAGINA.frenos.titulo}</h2>
+            <p className="mt-5 text-lg leading-relaxed text-texto">{PAGINA.frenos.intro}</p>
+            {/* In the PDF, two columns: the six of them still fit on one sheet. */}
+            <ul className="mt-8 space-y-5 print:grid print:grid-cols-2 print:gap-3 print:space-y-0">
+              {bloqueos.map((id) => (
+                <li key={id} className="rounded-[18px] border border-tinta bg-papel p-5 sm:p-7 print:p-4">
+                  <p className="font-display text-xl font-black leading-snug print:text-base">«{textoOpcion("bloqueos", id)}»</p>
+                  <p className="mt-2 leading-relaxed text-texto print:text-sm">{BLOQUEOS[id]}</p>
+                </li>
+              ))}
+            </ul>
+          </Hoja>
+        )}
+
+        {/* The loop */}
         <Hoja nombre={completo} tono="cielo">
           <div className="text-center">
-            <Antetitulo>{PAGINA.bucle.antetitulo}</Antetitulo>
+            <Antetitulo>{n("bucle")}{PAGINA.bucle.antetitulo}</Antetitulo>
             <h2 className="titulo mt-3">{PAGINA.bucle.titulo}</h2>
             <p className="mx-auto mt-5 max-w-[38rem] text-lg leading-relaxed text-texto">{PAGINA.bucle.texto}</p>
           </div>
-          <Bucle pasos={patron.bucle} />
+          <Bucle pasos={nivel.bucle} />
           <Bajada className="mt-10 text-balance text-center">{PAGINA.bucle.remate}</Bajada>
         </Hoja>
 
-        {/* 04 · Let go / embody */}
+        {/* Let go / embody */}
         <Hoja nombre={completo}>
           <div className="text-center">
-            <Antetitulo>{PAGINA.archivos.antetitulo}</Antetitulo>
+            <Antetitulo>{n("archivos")}{PAGINA.archivos.antetitulo}</Antetitulo>
             <h2 className="titulo mt-3">{PAGINA.archivos.titulo}</h2>
           </div>
           <div className="mt-10 space-y-5">
@@ -168,31 +205,31 @@ export function RoadmapPersonal({ datos, roadmap }: { datos: DatosRoadmap; roadm
           </div>
         </Hoja>
 
-        {/* 05 · Plan */}
+        {/* Plan */}
         <Hoja nombre={completo} tono="papel">
           <div className="text-center">
-            <Antetitulo>{PAGINA.plan.antetitulo}</Antetitulo>
+            <Antetitulo>{n("plan")}{PAGINA.plan.antetitulo}</Antetitulo>
             <h2 className="titulo mt-3">{PAGINA.plan.titulo}</h2>
             <p className="mx-auto mt-4 max-w-[34rem] text-lg leading-relaxed text-texto">{PAGINA.plan.texto}</p>
           </div>
           <PlanTresMeses perfil={datos.perfil} meses={meses} />
         </Hoja>
 
-        {/* 06 · The decision */}
+        {/* The decision */}
         <Hoja nombre={completo} tono="oscuro">
           <div className="relative text-center">
             <Constelacion className="absolute -top-10 right-0 hidden w-40 text-acero/60 sm:block" />
-            <Antetitulo claro>{PAGINA.decision.antetitulo}</Antetitulo>
+            <Antetitulo claro>{n("decision")}{PAGINA.decision.antetitulo}</Antetitulo>
             <h2 className="titulo mt-3">{PAGINA.decision.titulo}</h2>
             <div className="mt-10 grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
               <div className="rounded-[18px] border border-dashed border-crema/40 p-6">
                 <p className={`${ETIQUETA} text-linea`}>{PAGINA.decision.vieja}</p>
-                <p className="mt-2 text-lg text-crema/80">{patron.vieja}</p>
+                <p className="mt-2 text-lg text-crema/80">{nivel.vieja}</p>
               </div>
               <ArrowDown aria-hidden className="mx-auto h-7 w-7 self-center sm:-rotate-90" strokeWidth={2} />
               <div className="rounded-[18px] bg-crema p-6 text-tinta">
                 <p className={`${ETIQUETA} text-acento`}>{PAGINA.decision.nueva}</p>
-                <p className="mt-2 text-lg font-semibold">{patron.nueva}</p>
+                <p className="mt-2 text-lg font-semibold">{nivel.nueva}</p>
               </div>
             </div>
             <p className="mt-12 text-linea">{PAGINA.decision.intro}</p>
@@ -203,31 +240,47 @@ export function RoadmapPersonal({ datos, roadmap }: { datos: DatosRoadmap; roadm
           </div>
         </Hoja>
 
-        {/* 07 · Daily practice */}
+        {/* Daily practice */}
         <Hoja nombre={completo}>
           <div className="text-center">
-            <Antetitulo>{PAGINA.dia.antetitulo}</Antetitulo>
+            <Antetitulo>{n("dia")}{PAGINA.dia.antetitulo}</Antetitulo>
             <h2 className="titulo mt-3">{PAGINA.dia.titulo}</h2>
             <p className="mx-auto mt-4 max-w-[34rem] text-lg leading-relaxed text-texto">{PAGINA.dia.texto}</p>
           </div>
-          <PracticaDiaria perfil={datos.perfil} momentos={patron.dia} />
+          <PracticaDiaria perfil={datos.perfil} momentos={nivel.dia} />
         </Hoja>
 
-        {/* 08 · Two ways */}
+        {/* Two ways: her own December words against the change */}
         <Hoja nombre={completo} tono="cielo">
-          <Antetitulo>{PAGINA.futuro.antetitulo}</Antetitulo>
+          <Antetitulo>{n("futuro")}{PAGINA.futuro.antetitulo}</Antetitulo>
           <h2 className="titulo mt-3">{PAGINA.futuro.titulo}</h2>
+          {diciembre && (
+            <>
+              <p className="mt-5 text-gris">{PAGINA.futuro.diciembre}</p>
+              <blockquote className="mt-2 border-l-4 border-tinta/40 pl-5">
+                <Frase texto={diciembre} />
+              </blockquote>
+            </>
+          )}
           <p className="mt-4 text-xl leading-relaxed text-texto">{perfil.riesgo}</p>
           <h2 className="titulo mt-12 text-acento">{PAGINA.futuro.subtitulo}</h2>
+          {deseo && (
+            <>
+              <p className="mt-5 text-gris">{PAGINA.futuro.deseo}</p>
+              <blockquote className="mt-2 border-l-4 border-acento pl-5">
+                <Frase texto={recortar(deseo, 180)} />
+              </blockquote>
+            </>
+          )}
           <p className="mt-4 text-xl leading-relaxed text-texto">{PAGINA.futuro.texto}</p>
           <Curvas className="mt-8 rounded-[18px] border border-tinta bg-papel p-4 sm:p-7" />
         </Hoja>
 
-        {/* 09 · Mantra */}
+        {/* Mantra */}
         <Hoja nombre={completo} tono="acento">
           <div className="text-center">
             <Estrella className="mx-auto h-8 w-8" />
-            <Antetitulo claro className="mt-6">{PAGINA.mantra.antetitulo}</Antetitulo>
+            <Antetitulo claro className="mt-6">{n("mantra")}{PAGINA.mantra.antetitulo}</Antetitulo>
             <p className="mx-auto mt-8 max-w-[42rem] text-balance font-bajada text-[2.4rem] font-medium italic leading-[1.15] sm:text-[3.6rem]">
               {perfil.mantra}
             </p>
@@ -238,14 +291,15 @@ export function RoadmapPersonal({ datos, roadmap }: { datos: DatosRoadmap; roadm
           </div>
         </Hoja>
 
-        {/* 10 · Letter */}
+        {/* Letter */}
         <Hoja nombre={completo}>
           <div className="grid items-start gap-10 sm:grid-cols-[minmax(0,1fr)_13rem]">
             <div>
-              <Antetitulo>{PAGINA.carta.antetitulo}</Antetitulo>
+              <Antetitulo>{n("carta")}{PAGINA.carta.antetitulo}</Antetitulo>
               <div className="mt-6 space-y-5 text-lg leading-relaxed text-texto">
-                {PAGINA.carta.parrafos.map((p) => (
-                  <p key={p}>{t(p)}</p>
+                <p>{t(PAGINA.carta.saludo)}</p>
+                {PAGINA.carta.parrafos.map((p, i) => (
+                  <p key={p}>{i === 0 ? `${sigue ? SIGUE[sigue] : PAGINA.carta.abre} ${t(p)}` : t(p)}</p>
                 ))}
                 <p>{PAGINA.carta.despedida}</p>
               </div>
@@ -268,30 +322,45 @@ export function RoadmapPersonal({ datos, roadmap }: { datos: DatosRoadmap; roadm
         {/* Next step, according to her sales path (never named on the page) */}
         <Hoja nombre={completo} tono="oscuro" id="siguiente-nivel">
           <div className="flex flex-col items-center text-center">
-            <Antetitulo claro>{PAGINA.nivel.antetitulo}</Antetitulo>
+            <Antetitulo claro>{PAGINA.siguiente.antetitulo}</Antetitulo>
             <h2 className="titulo mt-3">{t(paso.titulo)}</h2>
+            {falta && <p className="mt-5 max-w-[38rem] text-lg leading-relaxed text-crema">{FALTA[falta]}</p>}
             <p className="mt-5 max-w-[38rem] text-lg leading-relaxed text-crema/85">{paso.texto}</p>
-            {destino === "curso" ? (
-              <OfertaCurso className="mt-10" />
-            ) : (
-              <ul className="mt-10 w-full max-w-[38rem] border-t border-crema/25 text-left">
-                {ACOMPANAMIENTO.pilares.map((p) => (
-                  <li key={p.numero} className="flex gap-5 border-b border-crema/25 py-5">
-                    <span aria-hidden className="w-8 shrink-0 font-bajada text-3xl italic leading-none text-cielo">{p.numero}</span>
-                    <div>
-                      <h3 className="font-display text-xl font-bold">{p.titulo}</h3>
-                      <p className="mt-1 leading-relaxed text-crema/80"><Texto>{p.texto}</Texto></p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul className="mt-10 w-full max-w-[38rem] border-t border-crema/25 text-left">
+              {ACOMPANAMIENTO.pilares.map((p) => (
+                <li key={p.numero} className="flex gap-5 border-b border-crema/25 py-5">
+                  <span aria-hidden className="w-8 shrink-0 font-bajada text-3xl italic leading-none text-cielo">{p.numero}</span>
+                  <div>
+                    <h3 className="font-display text-xl font-bold">{p.titulo}</h3>
+                    <p className="mt-1 leading-relaxed text-crema/80"><Texto>{p.texto}</Texto></p>
+                  </div>
+                </li>
+              ))}
+            </ul>
             <div className="mt-10 flex w-full justify-center">
-              <BotonDestino destino={destino} link={linkDestino(destino, completo, datos.codigo)} boton={paso.boton} origen="roadmap" />
+              <BotonDestino destino={destino} link={link} boton={paso.boton} origen="roadmap" />
             </div>
           </div>
         </Hoja>
       </main>
     </>
   );
+}
+
+/** One of her open answers, quoted word for word. */
+function Cita({ titulo, texto }: { titulo: string; texto: string }) {
+  return (
+    <figure>
+      <figcaption className={`${ETIQUETA} text-gris`}>{titulo}</figcaption>
+      <blockquote className="mt-3 border-l-4 border-acento pl-5 sm:pl-7">
+        <Frase texto={texto} />
+      </blockquote>
+    </figure>
+  );
+}
+
+/** Her words in italics, smaller when the answer is long so the PDF sheet still fits. */
+function Frase({ texto }: { texto: string }) {
+  const tamano = texto.length > 320 ? "text-lg md:text-xl" : texto.length > 160 ? "text-xl md:text-2xl" : "text-[1.6rem] md:text-[1.9rem]";
+  return <p className={`whitespace-pre-line text-pretty font-bajada font-medium italic leading-snug ${tamano}`}>«{texto}»</p>;
 }

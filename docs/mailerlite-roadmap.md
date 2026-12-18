@@ -20,7 +20,7 @@ Cómo llega el roadmap a cada persona y qué hay que dejar armado en MailerLite.
 publicar: MailerLite ignora los campos que no existen, y el mail saldría con el link vacío.
 
 `camino` y `temperatura` son internos: sirven para segmentar, nunca van en un mail.
-`camino` vale `curso`, `whatsapp`, `llamada` o `alto-ticket`; `perfil`, «área-patrón» (por ejemplo `dinero-sostener`).
+`camino` vale `whatsapp`, `llamada` o `alto-ticket`; `perfil`, «área-nivel» (por ejemplo `amor-sentir`).
 
 ### 2. Dos grupos
 - `Roadmap · Aplicaciones`
@@ -35,7 +35,7 @@ publicar: MailerLite ignora los campos que no existen, y el mail saldría con el
 | Espera antes del mail | **30 minutos** | ninguna |
 | Asunto | Tu roadmap 2027 ya está listo | Acá está el link de tu roadmap |
 
-**Por qué 30 minutos de espera:** es el tiempo que la web le dice a la persona que lleva armar su roadmap, así se siente hecho para ella. Además, el próximo paso (WhatsApp, la llamada o el curso) es donde se vende. Si el
+**Por qué 30 minutos de espera:** es el tiempo que la web le dice a la persona que lleva armar su roadmap, así se siente hecho para ella. Además, el próximo paso (WhatsApp o la llamada) es donde se vende. Si el
 mail llega al instante, la persona ya tiene su regalo y pierde el motivo para dar ese paso.
 
 MailerLite dispara el reenvío como mucho una vez cada 24 horas por persona.

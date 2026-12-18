@@ -9,7 +9,8 @@ import { sumarAlGrupo } from "@/lib/mailerlite";
 import { crearToken } from "@/lib/roadmap-token";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
 import { buscarPais } from "@/components/registro-webinar/paises";
-import { PREGUNTAS, calificar, respuestasLegibles } from "@/components/aplicar/preguntas";
+import { PREGUNTAS, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
+import { guardarRespuestas, nuevaClave } from "@/lib/aplicaciones";
 import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { COOKIE_APLICACION, type DatosCookieAplicacion } from "@/components/aplicar/cookie";
 
@@ -26,13 +27,14 @@ const SITIO = "https://masterclass.paulaincardona.com";
 
 /**
  * Application form: validates, scores on the server (never trusts the browser) and sends the lead
- * with its qualification to the team. Then the person goes to /aplicar/enviada, which shows her next
- * step according to her answers: WhatsApp, the calendar or the recorded course.
+ * with its qualification to the team. The answers are saved so the roadmap can quote them. Then the
+ * person goes to /aplicar/enviada, which shows her next step: WhatsApp or the calendar.
  *
  * Env vars (Vercel, all optional: without them that step is skipped and logged):
  *   APLICACION_WEBHOOK_URL           where the full application goes (e.g. a GoHighLevel inbound webhook)
  *   MAILERLITE_GROUP_ID_APLICACION   MailerLite group for applicants: its automation emails the roadmap
  *   ROADMAP_SECRET                   encrypts the personal roadmap link (see lib/roadmap-token.ts)
+ *   BLOB_STORE_ID                    set by the connected Blob store, where the answers are saved
  */
 export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormData): Promise<EstadoAplicacion> {
   const valores = {
@@ -47,7 +49,14 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   if (!EMAIL_VALIDO.test(valores.email)) return { error: "Revisá tu email.", valores, intento: Date.now() };
   if (soloNumeros.length < 6) return { error: "Revisá tu número de WhatsApp.", valores, intento: Date.now() };
 
-  const respuestas = Object.fromEntries(PREGUNTAS.map((p) => [p.id, String(datos.get(`r_${p.id}`) ?? "")]));
+  const respuestas: Record<string, string> = {};
+  for (const pregunta of PREGUNTAS) {
+    const valor = normalizar(pregunta, String(datos.get(`r_${pregunta.id}`) ?? "").slice(0, 2000));
+    if (valor === null) {
+      return { error: "Falta responder alguna pregunta. Volvé atrás y completala.", valores, intento: Date.now() };
+    }
+    respuestas[pregunta.id] = valor;
+  }
   const calificacion = calificar(respuestas);
   if (!calificacion) {
     return { error: "Falta responder alguna pregunta. Volvé atrás y completala.", valores, intento: Date.now() };
@@ -70,14 +79,8 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   const atribucionSierra = atribucionDe(datos);
 
   const cabeceras = await headers();
-  const token = crearToken({
-    nombre: contacto.nombre,
-    perfil: calificacion.perfil,
-    camino: calificacion.camino,
-    codigo,
-    masterclass: respuestas.masterclass,
-    decision: respuestas.decision,
-  });
+  const clave = nuevaClave();
+  const token = crearToken({ nombre: contacto.nombre, perfil: calificacion.perfil, camino: calificacion.camino, codigo, clave });
   const sitio = process.env.VERCEL_ENV === "production" ? SITIO : `http://${cabeceras.get("host")}`;
   const destino = DESTINO[calificacion.camino];
 
@@ -87,8 +90,12 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     ...contacto,
     ...calificacion,
     destino,
-    // The team pastes this link in the WhatsApp chat.
+    // Ya invirtió en cursos, terapia o mentorías: le resulta más fácil volver a invertir.
+    compradora: /cursos|terapia/.test(respuestas.intentos) ? "si" : "no",
+    // The team pastes this link in the WhatsApp chat or opens it before the call.
     roadmap_url: token ? `${sitio}/r/${token}` : undefined,
+    // One field per answer, in text, to map each one to a GHL custom field.
+    ...respuestasEnTexto(respuestas),
     respuestas: respuestasLegibles(respuestas),
     respuestas_ids: respuestas,
     landing_url: landingUrl,
@@ -104,6 +111,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
 
   // Everything below runs after answering: a slow or failing service never blocks the applicant.
   after(async () => {
+    await guardarRespuestas(codigo, clave, respuestas);
     const enviada = await enviarAWebhook(aplicacion);
     // The webhook is the only place that gets the score: if it fails, the full application stays in
     // the Vercel logs to load it by hand.

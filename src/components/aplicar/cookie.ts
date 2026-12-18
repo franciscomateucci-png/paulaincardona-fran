@@ -5,6 +5,6 @@
  */
 export const COOKIE_APLICACION = "aplicacion";
 
-export type Destino = "whatsapp" | "agenda" | "curso";
+export type Destino = "whatsapp" | "agenda";
 
 export type DatosCookieAplicacion = { e: string; d: Destino; w: string };

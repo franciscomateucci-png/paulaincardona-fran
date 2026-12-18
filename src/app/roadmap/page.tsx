@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { Acceso } from "@/components/roadmap/Acceso";
 import { RoadmapPersonal } from "@/components/roadmap/RoadmapPersonal";
-import { armarRoadmap } from "@/components/roadmap/perfiles";
+import { armarRoadmap, prepararRespuestas } from "@/components/roadmap/perfiles";
+import { leerRespuestas } from "@/lib/aplicaciones";
 import { COOKIE_ROADMAP, leerToken } from "@/lib/roadmap-token";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 // Mini app: with the personal link already opened on this device, the roadmap; otherwise, the access form.
+// Her answers come from the private Blob store (lib/aplicaciones.ts), to quote them; without them it still shows.
 // Content: src/components/roadmap/perfiles.ts · Fixed texts: src/components/roadmap/contenido.ts
 export default function RoadmapPage() {
   return (
@@ -25,5 +27,7 @@ export default function RoadmapPage() {
 async function Contenido() {
   const datos = leerToken((await cookies()).get(COOKIE_ROADMAP)?.value);
   const roadmap = datos && armarRoadmap(datos.perfil);
-  return roadmap ? <RoadmapPersonal datos={datos} roadmap={roadmap} /> : <Acceso />;
+  if (!datos || !roadmap) return <Acceso />;
+  const guardadas = datos.clave ? await leerRespuestas(datos.codigo, datos.clave) : null;
+  return <RoadmapPersonal datos={datos} roadmap={roadmap} respuestas={prepararRespuestas(guardadas)} />;
 }

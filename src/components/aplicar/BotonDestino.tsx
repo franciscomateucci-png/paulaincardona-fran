@@ -8,7 +8,7 @@ const BORDO =
   "group inline-flex items-center justify-center gap-3 rounded-[10px] bg-gradient-to-br from-[#a12323] via-acento to-[#4a0909] px-7 py-4 text-center text-sm font-semibold uppercase tracking-[0.1em] text-white ring-1 ring-inset ring-white/15 transition hover:brightness-110";
 
 /**
- * The button for each person's next step: WhatsApp (green), the calendar or the course checkout.
+ * The button for each person's next step: WhatsApp (green) or the calendar.
  * Used on /aplicar/enviada and at the end of the roadmap. Without a link it shows what is missing.
  */
 export function BotonDestino({
@@ -40,20 +40,8 @@ export function BotonDestino({
   if (!link) {
     return (
       <p className="rounded-[10px] border-2 border-dashed border-amber-500 bg-amber-200 px-6 py-4 text-sm font-semibold text-tinta">
-        {ENVIADA.falta[destino]}
+        {ENVIADA.falta.whatsapp}
       </p>
-    );
-  }
-
-  if (destino === "curso") {
-    return (
-      <div className="flex flex-col items-center gap-3">
-        <a href={link} target="_blank" rel="noopener noreferrer" data-sierra="checkout" data-sierra-target={origen} className={BORDO}>
-          {boton}
-          <Punta />
-        </a>
-        {bajada && <p className="text-sm opacity-80">{bajada}</p>}
-      </div>
     );
   }
 

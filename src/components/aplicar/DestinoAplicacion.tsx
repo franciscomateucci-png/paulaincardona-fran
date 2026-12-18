@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { BotonDestino } from "./BotonDestino";
-import { OfertaCurso } from "./OfertaCurso";
 import { COOKIE_APLICACION, type DatosCookieAplicacion, type Destino } from "./cookie";
 import { ENVIADA } from "./contenido";
 
@@ -37,8 +36,7 @@ function leerGuardado(): Paso | null {
 
 /**
  * On /aplicar/enviada: fires the pixel Lead once (same event id as the server event, so Meta
- * deduplicates) and shows the next step this person got: WhatsApp, the calendar or the course. It is
- * kept in sessionStorage, so a reload still shows it after the cookie is gone.
+ * deduplicates) and shows the next step this person got: WhatsApp or the calendar. It is kept in sessionStorage, so a reload still shows it after the cookie is gone.
  */
 export function DestinoAplicacion() {
   const [paso, setPaso] = useState<Paso | null>(null);
@@ -80,7 +78,6 @@ export function DestinoAplicacion() {
   return (
     <div className="flex w-full flex-col items-center">
       <p className="mt-4 max-w-[32rem] text-[17px] leading-relaxed text-texto">{texto}</p>
-      {paso.destino === "curso" && <OfertaCurso className="mt-8" />}
       <div className="mt-8 flex w-full justify-center">
         <BotonDestino destino={paso.destino} link={paso.link} boton={boton} bajada={bajada} origen="aplicacion-enviada" />
       </div>

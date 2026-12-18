@@ -1,13 +1,13 @@
 "use client";
 
 import { Check } from "lucide-react";
-import type { Patron } from "./perfiles";
+import type { Nivel } from "./perfiles";
 import { useAvance } from "./useAvance";
 
 const DIAS = [1, 2, 3, 4, 5, 6, 7];
 
 /** The three daily moments, each one with seven days to check. Kept in this browser, like the plan. */
-export function PracticaDiaria({ perfil, momentos }: { perfil: string; momentos: Patron["dia"] }) {
+export function PracticaDiaria({ perfil, momentos }: { perfil: string; momentos: Nivel["dia"] }) {
   const { hechos, alternar } = useAvance(`roadmap-dias-${perfil}`);
   return (
     <ol className="mt-8 space-y-5">

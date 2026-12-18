@@ -17,7 +17,7 @@ export const ENCABEZADO = {
   titulo: "Implementemos juntas tu 2027",
   bajada:
     "En la masterclass viste el camino. Ahora te acompaño a recorrerlo: [3 meses] cerca tuyo para que lo que aprendiste se vuelva tu vida, y no se quede en una noche de inspiración.",
-  bajoBoton: "Aplicá en 2 minutos y recibí tu roadmap personalizado de regalo.",
+  bajoBoton: "Aplicá en 5 minutos y recibí tu roadmap personalizado de regalo.",
   anotacion: "tu regalo te espera",
   cierre: `Aplicaciones abiertas hasta el ${CIERRE_APLICACIONES}`,
 };
@@ -47,7 +47,7 @@ export const ACOMPANAMIENTO = {
     {
       numero: "II",
       titulo: "Implementar, no acumular",
-      texto: "Nada de teoría nueva: llevamos los archivos de riqueza a tu dinero, tus vínculos y tu salud.",
+      texto: "Nada de teoría nueva: llevamos los archivos de riqueza a tu dinero, tus vínculos y tu propósito.",
     },
     {
       numero: "III",
@@ -65,8 +65,8 @@ export const ROADMAP = {
   etiqueta: "Hecho para vos",
   areas: [
     { titulo: "Dinero", texto: "tu próximo nivel de ingresos" },
-    { titulo: "Vínculos", texto: "pareja, familia y vos" },
-    { titulo: "Salud", texto: "tu cuerpo y tu energía" },
+    { titulo: "Amor", texto: "pareja, familia y vos" },
+    { titulo: "Propósito", texto: "lo que viniste a hacer" },
   ],
   perfiles: "9 perfiles posibles: el tuyo sale de tus respuestas.",
 };
@@ -78,7 +78,7 @@ export const PASOS = {
   antetitulo: "Cómo funciona",
   titulo: "Tres pasos, y empezás",
   items: [
-    { titulo: "Completás tu aplicación", texto: "5 preguntas sobre tu momento y lo que querés para 2027. Te lleva 2 minutos." },
+    { titulo: "Completás tu aplicación", texto: "10 preguntas sobre tu momento y lo que querés para 2027. Te lleva unos 5 minutos." },
     { titulo: "Recibís tu roadmap", texto: "Te llega por mail: qué te está frenando, qué soltar y tu plan de enero a marzo." },
     { titulo: "Elegimos tu camino", texto: "Según tus respuestas, te mostramos cómo implementar tu 2027 con nosotras." },
   ],
@@ -121,7 +121,7 @@ export const PREGUNTAS_FRECUENTES = {
     { pregunta: "¿Cuándo empieza?", respuesta: "En enero de 2027." },
     {
       pregunta: "No pude ver la masterclass completa, ¿puedo aplicar?",
-      respuesta: "Sí. En la aplicación nos contás hasta dónde llegaste y lo tenemos en cuenta para tu roadmap.",
+      respuesta: "Sí. Tu roadmap se arma con lo que nos contás en la aplicación, hayas visto la masterclass o no.",
     },
     {
       pregunta: "¿Hasta cuándo puedo aplicar?",
@@ -144,6 +144,7 @@ export const MODAL = {
   enviar: "Enviar mi aplicación",
   enviando: "Enviando tu aplicación…",
   atras: "Atrás",
+  siguiente: "Siguiente",
 };
 
 /** Después de aplicar. El texto y el botón cambian según el destino de cada persona. */
@@ -163,30 +164,10 @@ export const ENVIADA = {
       boton: "Elegir el día de mi llamada",
       bajada: "20 minutos con mi equipo",
     },
-    curso: {
-      texto: "Tu roadmap 2027 se está armando con tus respuestas: te llega por mail en unos 30 minutos. Y como querías empezar sin una gran inversión, preparé algo para vos.",
-      boton: "Quiero el curso grabado",
-      bajada: "Pago seguro, en dólares o en pesos",
-    },
   },
-  /** Mientras falte el número o el link de pago (solo se ve si no están cargados). */
-  falta: { whatsapp: "[Falta el número de WhatsApp del equipo]", curso: "[Falta el link de pago de Whop]" },
+  /** Mientras falte el número (solo se ve si no está cargado). */
+  falta: { whatsapp: "[Falta el número de WhatsApp del equipo]" },
 };
-
-/**
- * Curso grabado de USD 47: la opción para quien quiere invertir menos de USD 250. No se anuncia en
- * público, solo aparece al terminar la aplicación y en el roadmap.
- */
-export const CURSO = {
-  antetitulo: "Solo para vos",
-  titulo: "[Nombre del curso grabado]",
-  precio: "USD 47",
-  texto: "[Qué incluye: las clases grabadas para que empieces a implementar tu 2027 a tu ritmo.]",
-  items: ["[Clase o módulo 1]", "[Clase o módulo 2]", "[Clase o módulo 3]"],
-};
-
-/** Link de pago de Whop del curso grabado. Vacío: se ve el aviso de que falta. */
-export const LINK_CURSO = "";
 
 /**
  * WhatsApp del equipo (solo números, con código de país, sin +). Ejemplo: "5491112345678".
@@ -207,16 +188,14 @@ export function mensajeWhatsapp(nombre: string, codigo: string) {
 
 /** A dónde va cada camino. Llamada y alto ticket agendan igual: el equipo los distingue en GHL. */
 export const DESTINO: Record<Camino, Destino> = {
-  curso: "curso",
   whatsapp: "whatsapp",
   llamada: "agenda",
   "alto-ticket": "agenda",
 };
 
-/** El link del próximo paso, o "" si todavía falta el número o el link de pago. */
+/** El link del botón del próximo paso, o "" si todavía falta el número de WhatsApp. */
 export function linkDestino(destino: Destino, nombre: string, codigo: string): string {
   if (destino === "agenda") return "/agenda";
-  if (destino === "curso") return LINK_CURSO;
   const numero = numeroWhatsapp(codigo);
   return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensajeWhatsapp(nombre, codigo))}` : "";
 }

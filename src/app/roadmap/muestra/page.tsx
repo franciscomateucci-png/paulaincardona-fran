@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AREAS, BORRADOR, PATRONES, PERFILES, type AreaId, type PatronId } from "@/components/roadmap/perfiles";
+import { AREAS, BORRADOR, NIVELES, PERFILES, type AreaId, type NivelId } from "@/components/roadmap/perfiles";
 import { Antetitulo, Logo } from "@/components/registro-webinar/ui";
 
 export const metadata: Metadata = { title: "Muestra del roadmap · Paula Incardona", robots: { index: false, follow: false } };
@@ -14,16 +14,20 @@ export default function MuestraPage() {
       <Logo />
       <Antetitulo className="mt-10">Solo para revisar · se apaga al publicar el contenido final</Antetitulo>
       <h1 className="mt-3 font-display text-4xl font-black">Los 9 roadmaps</h1>
+      <p className="mt-3 text-gris">Con respuestas de ejemplo. «Sin respuestas» muestra cómo se ve si no se pudieron leer.</p>
       <div className="mt-8 grid gap-6 sm:grid-cols-3">
         {(Object.keys(AREAS) as AreaId[]).map((area) => (
           <section key={area}>
             <h2 className="font-display text-xl font-bold">{AREAS[area].nombre}</h2>
             <ul className="mt-3 space-y-2">
-              {(Object.keys(PATRONES) as PatronId[]).map((patron) => (
-                <li key={patron}>
-                  <Link href={`/roadmap/muestra/${area}-${patron}`} className="block rounded-xl border border-tinta bg-papel p-3 transition hover:border-acento">
-                    <span className="block font-semibold">{PERFILES[`${area}-${patron}`].nombre}</span>
-                    <span className="text-sm text-gris">{PATRONES[patron].nombre}</span>
+              {(Object.keys(NIVELES) as NivelId[]).map((nivel) => (
+                <li key={nivel}>
+                  <Link href={`/roadmap/muestra/${area}-${nivel}`} className="block rounded-xl border border-tinta bg-papel p-3 transition hover:border-acento">
+                    <span className="block font-semibold">{PERFILES[`${area}-${nivel}`].nombre}</span>
+                    <span className="text-sm text-gris">Nivel {NIVELES[nivel].nombre.toLowerCase()}</span>
+                  </Link>
+                  <Link href={`/roadmap/muestra/${area}-${nivel}?sin=1`} className="mt-1 inline-block text-xs text-gris underline underline-offset-2">
+                    Sin respuestas
                   </Link>
                 </li>
               ))}
