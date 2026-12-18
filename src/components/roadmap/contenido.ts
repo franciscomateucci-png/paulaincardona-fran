@@ -15,6 +15,17 @@ export const ACCESO = {
     "Si ese mail hizo la aplicación, en unos minutos le llega el link. Mirá también en Promociones y Spam. Si ya lo pediste hoy, usá el mail que te llegó antes.",
   sinRoadmap: "¿Todavía no tenés el tuyo?",
   aplicar: "Hacé tu aplicación",
+  /** Debajo del botón: por qué es simple y seguro. */
+  confianza: ["Sin contraseña", "Tu link es solo tuyo", "Llega en unos minutos"],
+  /** La hoja de papel dibujada al lado del formulario. */
+  hoja: {
+    etiqueta: "Hecho para vos",
+    titulo: "Roadmap",
+    para: "Preparado para",
+    secciones: ["Lo que te frena", "Tu plan de enero a marzo", "Tu práctica diaria"],
+    sello: "TU ROADMAP 2027 ✦ PARA VOS ✦",
+    nota: "personal y confidencial",
+  },
 };
 
 /**

@@ -2,8 +2,7 @@ import { ArrowDown } from "lucide-react";
 import { salir } from "@/app/roadmap/acciones";
 import { BotonDestino } from "@/components/aplicar/BotonDestino";
 import { ACOMPANAMIENTO, DESTINO, linkDestino } from "@/components/aplicar/contenido";
-import { FOTOS } from "@/components/registro-webinar/fotos";
-import { Antetitulo, Bajada, Constelacion, Destellos, Estrella, FasesLunares, Logo, Manuscrita, Polaroid, Texto } from "@/components/registro-webinar/ui";
+import { Antetitulo, Bajada, Constelacion, Destellos, Estrella, FasesLunares, Logo, Manuscrita, SelloCircular, Texto } from "@/components/registro-webinar/ui";
 import type { DatosRoadmap } from "@/lib/roadmap-token";
 import { BotonGuardar } from "./BotonGuardar";
 import { Bucle, Curvas } from "./Dibujos";
@@ -69,9 +68,10 @@ export function RoadmapPersonal({ datos, roadmap, respuestas }: { datos: DatosRo
               </h1>
               <Bajada className="mt-5 text-balance text-texto">{PAGINA.portada.bajada}</Bajada>
             </div>
-            <div className="relative mx-auto w-44 sm:w-full">
-              <Polaroid foto={FOTOS.retrato} sizes="224px" posicion="50% 20%" className="relative rotate-3" cargarYa />
-              <Destellos className="-right-8 -top-8 scale-75" />
+            {/* A seal instead of a photo: the roadmap is about her, not about Paula. */}
+            <div className="relative mx-auto w-40 sm:w-full">
+              <SelloCircular texto="TU ROADMAP 2027 ✦ PARA VOS ✦" className="gira w-full" />
+              <Destellos className="-right-6 -top-6 scale-75" />
             </div>
           </div>
           <dl className="mt-12 grid gap-x-10 gap-y-5 border-t-2 border-tinta pt-6 sm:grid-cols-[minmax(0,1fr)_auto_auto] print:mt-[22mm]">
@@ -293,7 +293,8 @@ export function RoadmapPersonal({ datos, roadmap, respuestas }: { datos: DatosRo
 
         {/* Letter */}
         <Hoja nombre={completo}>
-          <div className="grid items-start gap-10 sm:grid-cols-[minmax(0,1fr)_13rem]">
+          <div className="relative mx-auto max-w-[40rem]">
+            <Constelacion className="absolute -top-6 right-0 hidden w-32 text-adorno sm:block" />
             <div>
               <Antetitulo>{n("carta")}{PAGINA.carta.antetitulo}</Antetitulo>
               <div className="mt-6 space-y-5 text-lg leading-relaxed text-texto">
@@ -305,7 +306,6 @@ export function RoadmapPersonal({ datos, roadmap, respuestas }: { datos: DatosRo
               </div>
               <Manuscrita className="mt-3 !text-[4.5rem] leading-none text-acento">{PAGINA.carta.firma}</Manuscrita>
             </div>
-            <Polaroid foto={FOTOS.camisa} sizes="208px" className="relative mx-auto w-44 -rotate-2 sm:w-full" cargarYa />
           </div>
           <div className="mt-12 flex flex-col items-center gap-8 text-center print:hidden">
             <a
