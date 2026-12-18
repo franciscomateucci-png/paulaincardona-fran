@@ -113,9 +113,14 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
   after(async () => {
     await guardarRespuestas(codigo, clave, respuestas);
     const enviada = await enviarAWebhook(aplicacion);
-    // The webhook is the only place that gets the score: if it fails, the full application stays in
-    // the Vercel logs to load it by hand.
-    if (!enviada) console.error(`APLICACION_FALLBACK ${JSON.stringify(aplicacion)}`);
+    // The webhook is the only place that gets the score: if it fails, the application stays in the
+    // Vercel logs to load it by hand. Her open answers are left out (they are personal): they stay in
+    // the Blob store, under aplicaciones/{codigo}-….
+    if (!enviada) {
+      const fuera = new Set(["respuestas", "respuestas_ids", ...PREGUNTAS.filter((p) => p.tipo === "abierta").map((p) => p.id)]);
+      const registro = Object.fromEntries(Object.entries(aplicacion).filter(([campo]) => !fuera.has(campo)));
+      console.error(`APLICACION_FALLBACK ${JSON.stringify(registro)}`);
+    }
     const mailerlite = await sumarAlGrupo(contacto, process.env.MAILERLITE_GROUP_ID_APLICACION, {
       // The email builds its link with this field: https://…/r/{$roadmap}
       ...(token ? { roadmap: token } : {}),

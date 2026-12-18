@@ -217,7 +217,8 @@ function Respuesta({
   onSeguir: (pausa?: number) => void;
 }) {
   if (pregunta.tipo === "abierta") {
-    const largo = valor.trim().length;
+    // Measured like the server does (spaces collapsed), so the button never lets through what it rejects.
+    const largo = valor.replace(/\s+/g, " ").trim().length;
     return (
       <div className="mt-4">
         <textarea
