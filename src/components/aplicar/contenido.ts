@@ -156,12 +156,12 @@ export const ENVIADA = {
   manuscrita: "tu roadmap ya se está armando",
   destinos: {
     whatsapp: {
-      texto: "Tu roadmap 2027 se está armando con tus respuestas: te llega por mail en unos 30 minutos. Mientras tanto, escribinos por WhatsApp: con tus respuestas te contamos cómo seguir.",
+      texto: "Tu roadmap 2027 se está armando con tus respuestas: te llega por mail en unos minutos. Mientras tanto, escribinos por WhatsApp: con tus respuestas te contamos cómo seguir.",
       boton: "Escribir por WhatsApp",
       bajada: "Se abre WhatsApp con el mensaje listo",
     },
     agenda: {
-      texto: "Tu roadmap 2027 se está armando con tus respuestas: te llega por mail en unos 30 minutos. Por lo que nos contaste, el próximo paso es una charla con mi equipo: elegí el día y el horario que te queden cómodos.",
+      texto: "Tu roadmap 2027 se está armando con tus respuestas: te llega por mail en unos minutos. Por lo que nos contaste, el próximo paso es una charla con mi equipo: elegí el día y el horario que te queden cómodos.",
       boton: "Elegir el día de mi llamada",
       bajada: "20 minutos con mi equipo",
     },

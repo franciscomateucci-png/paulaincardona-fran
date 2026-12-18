@@ -32,11 +32,17 @@ publicar: MailerLite ignora los campos que no existen, y el mail saldría con el
 |---|---|---|
 | Disparador: joins a group | `Roadmap · Aplicaciones` | `Roadmap · Reenviar link` |
 | Allow subscribers re-enter automation | no | **sí** |
-| Espera antes del mail | **30 minutos** | ninguna |
+| Espera antes del mail (paso Delay) | **5 minutos** | ninguna |
 | Asunto | Tu roadmap 2027 ya está listo | Acá está el link de tu roadmap |
 
-**Por qué 30 minutos de espera:** es el tiempo que la web le dice a la persona que lleva armar su roadmap, así se siente hecho para ella. Además, el próximo paso (WhatsApp o la llamada) es donde se vende. Si el
-mail llega al instante, la persona ya tiene su regalo y pierde el motivo para dar ese paso.
+**Por qué 5 minutos y no al instante:** la web le dice a la persona que su roadmap «se está armando con tus
+respuestas» y que le llega «en unos minutos». Si el mail entra al instante, se nota que no se armó nada. Además,
+esos minutos alcanzan para que escriba por WhatsApp o elija su horario antes de abrir el regalo.
+
+Si se cambia la espera, revisar que la web siga diciendo la verdad: los textos están en `DESTINO`
+(`src/components/aplicar/contenido.ts`).
+
+Para cambiarla en una automatización activa: pausarla, editar el paso Delay y volver a activarla.
 
 MailerLite dispara el reenvío como mucho una vez cada 24 horas por persona.
 
