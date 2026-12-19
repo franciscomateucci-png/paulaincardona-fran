@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { Acceso } from "@/components/roadmap/Acceso";
 import { RoadmapPersonal } from "@/components/roadmap/RoadmapPersonal";
@@ -28,6 +29,8 @@ async function Contenido() {
   const datos = leerToken((await cookies()).get(COOKIE_ROADMAP)?.value);
   const roadmap = datos && armarRoadmap(datos.perfil);
   if (!datos || !roadmap) return <Acceso />;
+  // The Blob client reads the clock: without this, Next logs an error every time a roadmap opens.
+  await io();
   const [guardadas, diario] = datos.clave
     ? await Promise.all([leerRespuestas(datos.codigo, datos.clave), leerDiario(datos.codigo, datos.clave)])
     : [null, null];
