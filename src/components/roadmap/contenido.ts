@@ -22,7 +22,7 @@ export const ACCESO = {
     etiqueta: "Hecho para vos",
     titulo: "Roadmap",
     para: "Preparado para",
-    secciones: ["Lo que te frena", "Tu plan de enero a marzo", "Tu práctica diaria"],
+    secciones: ["Tu diagnóstico", "Tu plan de enero a marzo", "Tu práctica diaria"],
     sello: "TU ROADMAP 2027 ✦ PARA VOS ✦",
     nota: "personal y confidencial",
   },
@@ -31,11 +31,11 @@ export const ACCESO = {
 /**
  * {nombre}, {area} y {nivel} se reemplazan con los datos de cada persona (ver «personalizar»).
  * {femenino|masculino} se resuelve según cómo eligió que le hablemos (ver src/lib/trato.ts).
- * Las secciones se numeran solas (01, 02…): «Lo que te frena» solo aparece si hay respuestas.
+ * Las secciones se numeran solas (01, 02…).
  */
 export const PAGINA = {
   aviso: "Borrador: textos provisorios hasta tener el material de Paula",
-  salir: "No soy",
+  salir: { pregunta: "¿No sos", boton: "Entrar con otro mail" },
   guardar: "Guardar como PDF",
   guardarAyuda: "En la pantalla que se abre, elegí «Guardar como PDF».",
   /** Barra de abajo e índice: para moverse con el pulgar. */
@@ -63,7 +63,7 @@ export const PAGINA = {
     antetitulo: "Lo que nos contaste",
     titulo: "{nombre}, esto es lo que nos contaste",
     deseo: "Lo que querés manifestar en 2027",
-    dolor: "Lo que ya no querés seguir viviendo",
+    dolor: "Lo que te está pasando hoy, y lo que te frena",
     // Solo si no se pudieron leer sus respuestas.
     sinRespuestas: "Elegiste empezar por {area}, y sentís que hoy estás en el nivel del {nivel}.",
     remate: ["Lo escribiste vos.", "Este roadmap está hecho a partir de eso."],
@@ -77,7 +77,6 @@ export const PAGINA = {
     instruccion: "Todo lo que sigue sale de lo que respondiste en tu aplicación. Leelo con calma, con un cuaderno cerca, y subrayá lo que te incomode: por ahí es.",
   },
   nivel: { antetitulo: "Tu nivel", titulo: "Hoy estás en el nivel del", vivis: "Así lo vivís", protege: "Lo que te protege", cuesta: "Lo que te cuesta" },
-  frenos: { antetitulo: "Lo que te frena", titulo: "Lo que nos dijiste que te frena", intro: "Lo marcaste vos en tu aplicación.", tocar: "Tocá cada uno para ver qué hay detrás." },
   bucle: {
     antetitulo: "Tu vieja identidad",
     titulo: "Tu vieja identidad es adictiva",
@@ -172,6 +171,25 @@ export function recortar(texto: string, largo: number): string {
   if (texto.length <= largo) return texto;
   return `${texto.slice(0, largo).replace(/\s+\S*$/, "")}…`;
 }
+
+/** Lo que se llevan de la implementación, en el cierre. */
+export const PILARES = [
+  {
+    numero: "I",
+    titulo: "Acompañamiento cercano",
+    texto: "Conmigo y con mi equipo desde enero, para que no lo sueltes justo cuando cuesta.",
+  },
+  {
+    numero: "II",
+    titulo: "Implementar, no acumular",
+    texto: "Nada de teoría nueva: llevamos los archivos de riqueza a tu dinero, tus vínculos y tu salud.",
+  },
+  {
+    numero: "III",
+    titulo: "Sostener la frecuencia",
+    texto: "Una comunidad {de mujeres |}en el mismo camino, para volver a tu centro cada vez que haga falta.",
+  },
+];
 
 /** El cierre cambia según el camino de cada persona, sin nombrarlo nunca y sin precios. */
 export const PROXIMO_PASO: Record<Camino, { titulo: string; texto: string; boton: string }> = {

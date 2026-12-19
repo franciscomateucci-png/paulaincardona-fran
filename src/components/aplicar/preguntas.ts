@@ -2,7 +2,7 @@
 // Lo usan el formulario (navegador) y la acción del servidor: el puntaje SIEMPRE se calcula
 // en el servidor con esta misma lista, así nadie puede mandarse un puntaje inventado.
 //
-// Formulario y rangos: propuesta del equipo y reunión del 18/12.
+// Formulario y rangos: propuesta del equipo y reuniones del 18/12 (Fran revisó cada pregunta).
 //
 // Tres tipos de pregunta:
 //  · «unica»: una opción (al tocarla pasa sola a la siguiente).
@@ -47,10 +47,9 @@ export const PREGUNTAS: Pregunta[] = [
     titulo: "¿En qué nivel de manifestación sentís que estás hoy?",
     ayuda: "Con esto armamos tu roadmap personalizado.",
     opciones: [
-      // Frases provisorias: las confirma Fran con Paula.
       { id: "hacer", texto: "HACER", detalle: "Estoy aprendiendo y probando técnicas, pero todavía no veo cambios" },
-      { id: "sentir", texto: "SENTIR", detalle: "Ya hago el trabajo, pero me cuesta sentirlo de verdad y sostenerlo" },
-      { id: "ser", texto: "SER", detalle: "Ya lo vivo en parte y quiero que sea mi forma de vivir" },
+      { id: "sentir", texto: "SENTIR", detalle: "Hago el trabajo, lo siento y me conecto. Logré algunos resultados, pero no los que quiero" },
+      { id: "ser", texto: "SER", detalle: "Estoy empezando a ser esa persona. Ya tuve resultados, pero no logro mantenerlos" },
     ],
   },
   {
@@ -58,9 +57,9 @@ export const PREGUNTAS: Pregunta[] = [
     tipo: "unica",
     titulo: "¿Qué área querés transformar primero en tu 2027?",
     opciones: [
-      { id: "dinero", texto: "Dinero y trabajo" },
-      { id: "amor", texto: "Amor y vínculos" },
-      { id: "proposito", texto: "Propósito y vocación" },
+      { id: "dinero", texto: "Dinero y vocación", detalle: "Tus ingresos, tu trabajo o tu emprendimiento" },
+      { id: "amor", texto: "Amor y vínculos", detalle: "Tu pareja, tu familia y cómo te tratás a vos" },
+      { id: "salud", texto: "Salud interna y externa", detalle: "Tu mentalidad, tu energía y tu cuerpo" },
     ],
   },
   {
@@ -75,25 +74,11 @@ export const PREGUNTAS: Pregunta[] = [
   {
     id: "dolor",
     tipo: "abierta",
-    titulo: "¿Qué está pasando hoy en esa área que ya no querés seguir viviendo?",
-    ayuda: "Con dos o tres frases alcanza.",
-    ejemplo: "Lo que hoy te pesa…",
+    titulo: "¿Qué está pasando hoy en esa área, y qué creés que te está impidiendo tener los resultados que deseás?",
+    ayuda: "Con tus palabras: lo que ya no querés seguir viviendo y lo que sentís que te frena.",
+    ejemplo: "Hoy me pasa que…",
     minimo: 10,
-    maximo: 400,
-  },
-  {
-    id: "bloqueos",
-    tipo: "multiple",
-    titulo: "¿Qué creés que te está frenando?",
-    ayuda: "Podés marcar varias.",
-    opciones: [
-      { id: "merecer", texto: "Siento que no lo merezco" },
-      { id: "sabotaje", texto: "Cuando llega algo bueno, lo pierdo o lo saboteo" },
-      { id: "constancia", texto: "Me cuesta ser constante" },
-      { id: "culpa", texto: "Siento culpa o miedo con el dinero" },
-      { id: "empezar", texto: "No sé por dónde empezar" },
-      { id: "probado", texto: "Ya probé de todo y nada funciona" },
-    ],
+    maximo: 600,
   },
   {
     id: "intentos",
@@ -112,11 +97,12 @@ export const PREGUNTAS: Pregunta[] = [
   {
     id: "falta",
     tipo: "unica",
-    titulo: "¿Qué sentís que te falta para lograrlo?",
+    titulo: "¿Qué creés que necesitás para obtener el resultado que deseás?",
     opciones: [
       { id: "pasos", texto: "Saber exactamente qué hacer, paso a paso" },
+      { id: "persona", texto: "Convertirme en la persona que ya lo tiene" },
       { id: "sosten", texto: "Constancia y alguien que me sostenga" },
-      { id: "comunidad", texto: "Una comunidad de mujeres en el mismo camino" },
+      { id: "comunidad", texto: "Una comunidad en el mismo camino" },
       { id: "paula", texto: "Acompañamiento personalizado de Paula" },
     ],
   },

@@ -32,15 +32,15 @@ publicar: MailerLite ignora los campos que no existen, y el mail saldría con el
 |---|---|---|
 | Disparador: joins a group | `Roadmap · Aplicaciones` | `Roadmap · Reenviar link` |
 | Allow subscribers re-enter automation | no | **sí** |
-| Espera antes del mail (paso Delay) | **5 minutos** | ninguna |
+| Espera antes del mail (paso Delay) | **15 minutos** | ninguna |
 | Asunto | Tu roadmap 2027 ya está listo | Acá está el link de tu roadmap |
 
-**Por qué 5 minutos y no al instante:** la web le dice a la persona que su roadmap «se está armando con tus
-respuestas» y que le llega «en unos minutos». Si el mail entra al instante, se nota que no se armó nada. Además,
-esos minutos alcanzan para que escriba por WhatsApp o elija su horario antes de abrir el regalo.
+**Por qué 15 minutos y no al instante** (decidido con Fran el 18/12): al terminar, la persona va directo a WhatsApp o
+a la agenda. Esos minutos alcanzan para que escriba o elija su horario antes de abrir el regalo, y el roadmap no
+parece armado al instante.
 
-Si se cambia la espera, revisar que la web siga diciendo la verdad: los textos están en
-`ENVIADA.destinos` (`src/components/aplicar/contenido.ts`).
+La web dice «en unos 15 minutos». Si se cambia la espera, cambiar también `ESPERA_ROADMAP`
+(`src/components/aplicar/contenido.ts`).
 
 Para cambiarla en una automatización activa: pausarla, editar el paso Delay y volver a activarla.
 
@@ -55,3 +55,6 @@ No se pegan en el chat.
 ### 5. Probar antes de mandar tráfico
 Completar el formulario con un mail propio y confirmar que el botón del mail abre el roadmap. La vista previa
 de MailerLite no alcanza: ahí el campo `roadmap` está vacío.
+
+**Usar un mail nuevo en cada prueba.** La automatización de entrega corre una sola vez por persona: si ese mail ya
+aplicó antes, la aplicación entra bien pero el mail no vuelve a salir.

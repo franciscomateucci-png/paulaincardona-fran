@@ -1,7 +1,7 @@
 import { ArrowDown } from "lucide-react";
 import { salir } from "@/app/roadmap/acciones";
 import { BotonDestino } from "@/components/aplicar/BotonDestino";
-import { ACOMPANAMIENTO, DESTINO, linkDestino } from "@/components/aplicar/contenido";
+import { DESTINO, linkDestino } from "@/components/aplicar/contenido";
 import { Antetitulo, Bajada, Constelacion, Destellos, Estrella, FasesLunares, Logo, Manuscrita, SelloCircular, Texto } from "@/components/registro-webinar/ui";
 import type { DatosRoadmap } from "@/lib/roadmap-token";
 import { conTrato } from "@/lib/trato";
@@ -11,21 +11,20 @@ import { BotonGuardar } from "./BotonGuardar";
 import { Bucle } from "./Bucle";
 import { Compromiso } from "./Compromiso";
 import { Curvas } from "./Curvas";
-import { Frenos } from "./Frenos";
 import { Hoja } from "./Hoja";
 import { PlanTresMeses } from "./PlanTresMeses";
 import { PracticaDiaria } from "./PracticaDiaria";
 import { CIERRE, PORTADA } from "./secciones";
-import { PAGINA as TEXTOS, PROXIMO_PASO, personalizar, recortar } from "./contenido";
-import { BLOQUEOS, BORRADOR, FALTA, MESES, SIGUE, fraseIntentos, textoOpcion, type Respuestas, type Roadmap } from "./perfiles";
+import { PAGINA as TEXTOS, PILARES, PROXIMO_PASO, personalizar, recortar } from "./contenido";
+import { BORRADOR, FALTA, MESES, SIGUE, fraseIntentos, type Respuestas, type Roadmap } from "./perfiles";
 
 const ETIQUETA = "text-xs font-semibold uppercase tracking-[0.2em]";
 
 /**
  * The personal roadmap. Every section is a strip on screen and a sheet in the PDF: what she told us
- * (in her own words), her diagnosis and level, what holds her back, the loop, the files, the plan, the
- * decision, the daily practice, the two ways, the mantra, the letter and the next step.
- * Without saved answers it still shows: the quotes and «what holds you back» are left out.
+ * (in her own words), her diagnosis and level, the loop, the files, the plan, the decision, the daily
+ * practice, the two ways, the mantra, the letter and the next step.
+ * Without saved answers it still shows: the quotes are left out.
  *
  * Read mostly on phones: a bar at the bottom moves between sections, and several of them respond to
  * touch. Whatever is closed or covered on screen shows in full in the PDF.
@@ -52,18 +51,18 @@ export function RoadmapPersonal({
 
   const paso = enTrato(PROXIMO_PASO[datos.camino]);
   const destino = DESTINO[datos.camino];
-  const link = linkDestino(destino, completo, datos.codigo);
+  const link = linkDestino(destino, completo, datos.codigo, "roadmap");
   const meses = MESES.map((m, i) => ({
     ...m,
     foco: nivel.meses[i].foco,
     texto: nivel.meses[i].texto,
     acciones: [nivel.meses[i].accion, ...area.acciones[i]],
   }));
-  const { deseo, dolor, diciembre, bloqueos, intentos, falta, sigue } = respuestas;
+  const { deseo, dolor, diciembre, intentos, falta, sigue } = respuestas;
   const contaste = Boolean(deseo || dolor);
 
   // Sections are numbered in the order they show, so the numbers never skip.
-  const orden = ["contaste", "diagnostico", "nivel", ...(bloqueos.length ? ["frenos"] : []), "bucle", "archivos", "plan", "decision", "dia", "futuro", "mantra", "carta"];
+  const orden = ["contaste", "diagnostico", "nivel", "bucle", "archivos", "plan", "decision", "dia", "futuro", "mantra", "carta"];
   const numero = (id: string) => String(orden.indexOf(id) + 1).padStart(2, "0");
   const n = (id: string) => `${numero(id)} · `;
   const capitulos = orden.map((id) => ({ id, numero: numero(id), titulo: PAGINA[id as "contaste"].antetitulo }));
@@ -75,13 +74,8 @@ export function RoadmapPersonal({
       <main>
         {/* Cover */}
         <Hoja nombre={completo} id={PORTADA}>
-          <div className="-mt-8 flex items-center justify-between gap-4 md:-mt-14 print:mt-0">
+          <div className="-mt-8 md:-mt-14 print:mt-0">
             <Logo />
-            <form action={salir} className="print:hidden">
-              <button type="submit" className="text-[13px] text-gris underline underline-offset-4 transition hover:text-tinta">
-                {PAGINA.salir} {nombre}
-              </button>
-            </form>
           </div>
           <div className="relative">
             <div className="mt-8 grid items-center gap-10 sm:mt-12 sm:grid-cols-[minmax(0,1fr)_14rem] print:mt-[24mm]">
@@ -184,18 +178,6 @@ export function RoadmapPersonal({
           </div>
         </Hoja>
 
-        {/* What holds her back: only the ones she ticked */}
-        {bloqueos.length > 0 && (
-          <Hoja nombre={completo} id="frenos">
-            <Antetitulo>{n("frenos")}{PAGINA.frenos.antetitulo}</Antetitulo>
-            <h2 className="titulo mt-3">{PAGINA.frenos.titulo}</h2>
-            <p className="mt-5 text-lg leading-relaxed text-texto">
-              {PAGINA.frenos.intro} <span className="print:hidden">{PAGINA.frenos.tocar}</span>
-            </p>
-            <Frenos frenos={bloqueos.map((id) => ({ id, titulo: textoOpcion("bloqueos", id), texto: enTrato(BLOQUEOS[id]) }))} />
-          </Hoja>
-        )}
-
         {/* The loop */}
         <Hoja nombre={completo} tono="cielo" id="bucle">
           <div className="text-center">
@@ -223,6 +205,7 @@ export function RoadmapPersonal({
             <p className="mx-auto mt-4 max-w-[34rem] text-lg leading-relaxed text-texto">{PAGINA.plan.texto}</p>
           </div>
           <PlanTresMeses codigo={datos.codigo} meses={meses} />
+          {area.nota && <p className="mt-6 text-center text-sm text-gris">{area.nota}</p>}
         </Hoja>
 
         {/* The decision */}
@@ -339,7 +322,7 @@ export function RoadmapPersonal({
             {falta && <p className="mt-5 max-w-[38rem] text-lg leading-relaxed text-crema">{enTrato(FALTA[falta])}</p>}
             <p className="mt-5 max-w-[38rem] text-lg leading-relaxed text-crema/85">{paso.texto}</p>
             <ul className="mt-10 w-full max-w-[38rem] border-t border-crema/25 text-left">
-              {enTrato(ACOMPANAMIENTO.pilares).map((p) => (
+              {enTrato(PILARES).map((p) => (
                 <li key={p.numero} className="flex gap-5 border-b border-crema/25 py-5">
                   <span aria-hidden className="w-8 shrink-0 font-bajada text-3xl italic leading-none text-cielo">{p.numero}</span>
                   <div>
@@ -352,6 +335,13 @@ export function RoadmapPersonal({
             <div className="mt-10 flex w-full justify-center">
               <BotonDestino destino={destino} link={link} boton={paso.boton} origen="roadmap" />
             </div>
+            {/* For a shared device. Down here, away from the first tap: it closes the roadmap on this phone. */}
+            <form action={salir} className="mt-12 text-sm text-crema/70 print:hidden">
+              {PAGINA.salir.pregunta} {nombre}?{" "}
+              <button type="submit" className="min-h-11 underline underline-offset-4 transition hover:text-crema">
+                {PAGINA.salir.boton}
+              </button>
+            </form>
           </div>
         </Hoja>
       </main>

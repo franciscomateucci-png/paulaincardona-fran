@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { Acompanamiento } from "@/components/aplicar/Acompanamiento";
 import { Cabecera } from "@/components/aplicar/Cabecera";
 import { Cierre } from "@/components/aplicar/Cierre";
 import { Encabezado } from "@/components/aplicar/Encabezado";
 import { ModalAplicacion } from "@/components/aplicar/ModalAplicacion";
-import { ParaQuien } from "@/components/aplicar/ParaQuien";
 import { Pasos } from "@/components/aplicar/Pasos";
-import { PreguntasFrecuentes } from "@/components/aplicar/PreguntasFrecuentes";
 import { Problema } from "@/components/aplicar/Problema";
 import { Roadmap } from "@/components/aplicar/Roadmap";
 import { CIERRE_APLICACIONES, PAULA_SUBTITULO } from "@/components/aplicar/contenido";
@@ -31,14 +28,11 @@ export default function AplicarPage() {
         <Encabezado />
         <Divisor />
         <Problema />
-        <Acompanamiento />
         <Roadmap />
         <Testimonios />
         <Pasos />
-        <ParaQuien />
         <QuienEsPaula subtitulo={PAULA_SUBTITULO} />
         <Divisor />
-        <PreguntasFrecuentes />
         <Cierre />
       </main>
       <Pie despedida="Implementemos juntas tu 2027" sello={`Aplicaciones abiertas hasta el ${CIERRE_APLICACIONES}`} />

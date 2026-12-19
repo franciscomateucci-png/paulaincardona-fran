@@ -9,7 +9,7 @@ const BORDO =
 
 /**
  * The button for each person's next step: WhatsApp (green) or the calendar.
- * Used on /aplicar/enviada and at the end of the roadmap. Without a link it shows what is missing.
+ * Used on /aplicar/enviada and at the end of the roadmap. Without a WhatsApp number it shows what is missing.
  */
 export function BotonDestino({
   destino,

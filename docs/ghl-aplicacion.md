@@ -1,6 +1,6 @@
 # GHL · Aplicaciones de /aplicar
 
-Cómo dejar GHL listo para recibir las aplicaciones con el formulario de 10 preguntas. Todo se hace en un solo
+Cómo dejar GHL listo para recibir las aplicaciones con el formulario de 9 preguntas. Todo se hace en un solo
 workflow: el que empieza con el disparador **Inbound Webhook** conectado a la web.
 
 La web manda cada aplicación a ese webhook (variable `APLICACION_WEBHOOK_URL` en Vercel). Si la dirección del
@@ -32,7 +32,7 @@ Tipo texto corto para todos, salvo `deseo`, `dolor` y `diciembre`, que son respu
 |---|---|
 | Saber qué hacer con la persona | `camino`, `temperatura`, `inversion`, `compradora` |
 | Preparar el chat o la llamada | `roadmap_url`, `perfil`, `trato`, `codigo` |
-| Lo que respondió | `nivel`, `area`, `deseo`, `dolor`, `bloqueos`, `intentos`, `falta`, `diciembre`, `sigue` |
+| Lo que respondió | `nivel`, `area`, `deseo`, `dolor`, `intentos`, `falta`, `diciembre`, `sigue` |
 
 ### 4. Guardar los datos en el contacto
 Con las acciones de crear y actualizar contacto:
@@ -43,8 +43,8 @@ Con las acciones de crear y actualizar contacto:
 
 | `camino` | Quién es | Qué hace el workflow |
 |---|---|---|
-| `whatsapp` | Menos de USD 500 | Etiqueta `whatsapp`. La persona le escribe al equipo, que le manda el Loom y la califica a mano. |
-| `llamada` | De USD 500 a 2.000 | Etiqueta `llamada`. Ya elige su horario en `/agenda`. |
+| `whatsapp` | Menos de USD 500 | Etiqueta `whatsapp`. Al terminar se le abre WhatsApp con el mensaje listo: el equipo le manda el Loom y la califica a mano. |
+| `llamada` | De USD 500 a 2.000 | Etiqueta `llamada`. Al terminar va directo a `/agenda` a elegir su horario. |
 | `alto-ticket` | Más de USD 2.000 | Etiqueta `alto-ticket` y aviso al closer. También agenda en `/agenda`. |
 
 Dentro de `whatsapp`, `inversion` distingue «Menos de USD 250» de «Entre USD 250 y USD 500».
@@ -52,11 +52,12 @@ Dentro de `whatsapp`, `inversion` distingue «Menos de USD 250» de «Entre USD 
 ### 6. Sacar lo que quedó del formulario anterior
 Borrar los filtros y ramas que usen estos valores, porque ya no llegan:
 - `camino` = `curso` (el curso de USD 47) y la rama que mandaba el Loom desde la web.
-- Las preguntas `patron`, `masterclass` y `decision`.
-- Las áreas `vinculos` y `salud`. Ahora son `dinero`, `amor` y `proposito`.
+- Las preguntas `patron`, `masterclass`, `decision` y `bloqueos` (lo que la frena ahora va escrito en `dolor`).
+- Las áreas `vinculos` y `proposito`. Ahora son `dinero`, `amor` y `salud`.
 
 ### 7. Repartir las llamadas
-En el calendario de `/agenda`, sumar a los closers y elegir el reparto por turnos (*round robin*).
+El calendario de `/agenda` pasa a Calendly: ver `docs/calendly-agenda.md`. Mientras siga el de GHL, sumar ahí a los
+closers con reparto por turnos (*round robin*) y revisar que mande el mail de confirmación: en la prueba del 18/12 no llegó.
 
 ### 8. Comprobar
 Mandar dos aplicaciones de prueba, una de menos de USD 500 y otra de más de USD 2.000, y confirmar en cada contacto:
@@ -79,7 +80,7 @@ Mandar dos aplicaciones de prueba, una de menos de USD 500 y otra de más de USD
 | `trato` | `femenino` o `masculino`: cómo eligió que le hablemos. Usarlo también en el chat y en la llamada. |
 | `compradora` | `si` si ya pagó cursos, programas, terapia o mentorías. |
 | `roadmap_url` | Link a su roadmap personal, para abrirlo antes de la llamada o pegarlo en el chat. |
-| `nivel`, `area`, `deseo`, `dolor`, `bloqueos`, `intentos`, `falta`, `diciembre`, `sigue`, `inversion` | Cada respuesta, en texto (las de varias opciones, separadas por comas). |
+| `nivel`, `area`, `deseo`, `dolor`, `intentos`, `falta`, `diciembre`, `sigue`, `inversion` | Cada respuesta, en texto (las de varias opciones, separadas por comas). `dolor` trae lo que le pasa hoy y lo que la frena. |
 | `respuestas` | Lista de pregunta y respuesta, en orden. |
 | `respuestas_ids` | Las mismas respuestas, con los ids internos. |
 | `utm`, `utm_primera`, `fbclid`, `landing_url` | De dónde vino. |

@@ -1,5 +1,11 @@
 // Textos de la agenda post-webinar (/agenda) y de su confirmación (/agenda-confirmada).
 
+/**
+ * Link del evento de Calendly (por ejemplo, "https://calendly.com/usuario/llamada-de-claridad").
+ * Mientras esté vacío, /agenda muestra el calendario de GoHighLevel. Cómo armarlo: docs/calendly-agenda.md.
+ */
+export const CALENDLY: string = "";
+
 /** Calendario de GoHighLevel. El id del iframe es el que espera form_embed.js para ajustar el alto. */
 export const CALENDARIO = {
   url: "https://api.leadconnectorhq.com/widget/booking/e6Jqoc7CoFgcvLpNT3Qm",

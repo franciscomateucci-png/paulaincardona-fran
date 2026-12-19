@@ -14,11 +14,10 @@ export function generateStaticParams() {
 const DESEO: Record<string, string> = {
   dinero: "Quiero ganar lo suficiente con mi trabajo para dejar de contar cada peso a fin de mes, y sentirme tranquila cuando entra la plata, no culpable.",
   amor: "Quiero una pareja que me elija todos los días, sin tener que demostrar nada, y dejar de repetir la misma historia con distintas personas.",
-  proposito: "Quiero animarme a vivir de lo que me apasiona y dejar el trabajo que me apaga, aunque todavía no sé bien por dónde empezar.",
+  salud: "Quiero levantarme con energía, dormir bien y dejar de vivir en piloto automático, sin abandonarme cada vez que la semana se complica.",
 };
 const EJEMPLO = {
-  dolor: "Estoy cansada de empezar cada año con muchas ganas y en marzo volver a lo mismo de siempre.",
-  bloqueos: "merecer,constancia",
+  dolor: "Estoy cansada de empezar cada año con muchas ganas y en marzo volver a lo mismo de siempre. Creo que me frena no ser constante, y sentir que no lo merezco.",
   intentos: "gratis,libros",
   falta: "sosten",
   diciembre: "Frustrada, con la sensación de que otra vez se me pasó el año.",
@@ -28,9 +27,8 @@ const EJEMPLO = {
 // The longest answers the form accepts (?largo=1): to check that every PDF sheet still fits.
 const LARGO = {
   deseo: "Quiero vivir de lo que amo y sentirme en paz con el dinero. ".repeat(10).trim(),
-  dolor: "Siento que todos los años empiezo igual y termino igual. ".repeat(7).trim(),
+  dolor: "Siento que todos los años empiezo igual y termino igual. ".repeat(10).trim(),
   diciembre: "Frustrada, cansada y con la sensación de que otra vez se me pasó. ".repeat(4).trim(),
-  bloqueos: "merecer,sabotaje,constancia,culpa,empezar,probado",
 };
 
 // One profile with a sample name, to review the content. Only while BORRADOR is true.

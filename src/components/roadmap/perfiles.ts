@@ -4,7 +4,7 @@
 //  · PERFILES: lo propio de cada uno de los 9 (nombre, descripción, decisión, riesgo y mantra).
 //  · AREAS: los archivos de pobreza y de riqueza, y las acciones de cada mes.
 //  · NIVELES: cómo se vive ese nivel, el bucle, la práctica diaria y el foco de cada mes.
-//  · BLOQUEOS, INTENTOS, SIGUE y FALTA: frases que aparecen según lo que marcó la persona.
+//  · INTENTOS, SIGUE y FALTA: frases que aparecen según lo que marcó la persona.
 // Además, el roadmap cita textual lo que escribió en las preguntas abiertas.
 //
 // ⚠ BORRADOR: textos provisorios hasta tener el material de Paula. Lo que está entre [corchetes] es
@@ -13,11 +13,11 @@
 // Lo que cambia según a quién le hablamos va como {femenino|masculino} (ver src/lib/trato.ts).
 // Nada de porcentajes, mediciones del cuerpo, precios ni promesas: solo lo que la persona respondió.
 
-import { PREGUNTAS, SEPARADOR } from "@/components/aplicar/preguntas";
+import { SEPARADOR } from "@/components/aplicar/preguntas";
 
 export const BORRADOR = true;
 
-export type AreaId = "dinero" | "amor" | "proposito";
+export type AreaId = "dinero" | "amor" | "salud";
 export type NivelId = "hacer" | "sentir" | "ser";
 export type PerfilId = `${AreaId}-${NivelId}`;
 
@@ -42,6 +42,8 @@ export type Area = {
   encarnar: Archivo;
   /** Dos acciones para enero, febrero y marzo. */
   acciones: Trio<[string, string]>;
+  /** Una aclaración debajo del plan, si el área la necesita. */
+  nota?: string;
 };
 
 export type Nivel = {
@@ -85,9 +87,9 @@ export const PERFILES: Record<PerfilId, Perfil> = {
   "dinero-ser": {
     nombre: "{La|El} que ya rompió su techo",
     descripcion:
-      "Ya ganaste lo que antes parecía imposible. Ahora el próximo nivel da vértigo, y es más fácil cuidar lo que tenés que ir por más.",
+      "Ya ganaste lo que antes parecía imposible, y después volviste al número de siempre. Sabés que podés llegar. Lo que falta es que ese nivel se vuelva tu normal.",
     decision: "Subir un precio, un sueldo o un acuerdo al nivel de quien ya sos.",
-    riesgo: "En diciembre vas a estar en el mismo número, cuidando lo que ya lograste.",
+    riesgo: "En diciembre vas a haber tocado otra vez tu mejor número, y vas a estar otra vez en el de siempre.",
     mantra: "Lo que logré es mi piso, no mi techo.",
   },
   "amor-hacer": {
@@ -109,46 +111,46 @@ export const PERFILES: Record<PerfilId, Perfil> = {
   "amor-ser": {
     nombre: "{La|El} que ya se eligió",
     descripcion:
-      "Aprendiste a elegirte y se nota. Ahora querés un amor a la altura de quien sos, y a veces el miedo a perder lo que construiste te cierra la puerta.",
+      "Aprendiste a elegirte y ya viviste vínculos a la altura de quien sos. Pero cuando aparece el miedo a perderlos, volvés a ser {la|el} de antes. Ahora se trata de quedarte.",
     decision: "Abrirte a un vínculo que acompañe {a la mujer|al hombre} que sos hoy, no {a la|al} de antes.",
-    riesgo: "En diciembre vas a estar muy bien {sola|solo}, y con la puerta cerrada.",
+    riesgo: "En diciembre vas a extrañar otro vínculo que empezó muy bien y no se sostuvo.",
     mantra: "Me elijo, y me abro a que me elijan igual.",
   },
-  "proposito-hacer": {
-    nombre: "{La|El} que prueba todos los caminos",
+  "salud-hacer": {
+    nombre: "{La|El} que prueba todo para estar bien",
     descripcion:
-      "Hiciste cursos, tests y listas de pasiones. Probás un camino, después otro. No te falta información sobre vos: te falta animarte a elegir uno y quedarte.",
-    decision: "Elegir un solo camino para los próximos tres meses, sin buscar otro.",
-    riesgo: "En diciembre vas a tener una lista más larga de ideas y ninguna en marcha.",
-    mantra: "No necesito tenerlo todo claro para empezar. Mi propósito se revela caminando.",
+      "Hiciste rutinas, meditaciones y planes que arrancan el lunes. Hacés mucho para estar bien, y el bienestar dura poco. No te falta otro método: te falta escucharte.",
+    decision: "Elegir un solo hábito que te haga bien y sostenerlo tres meses, sin sumar otro.",
+    riesgo: "En diciembre vas a haber empezado muchas rutinas más, con el mismo cansancio de hoy.",
+    mantra: "Mi bienestar no empieza el lunes. Lo elijo hoy.",
   },
-  "proposito-sentir": {
-    nombre: "{La|El} que siente el llamado, y espera",
+  "salud-sentir": {
+    nombre: "{La|El} que se cuida cuando está bien",
     descripcion:
-      "Sabés lo que te mueve y lo sentís en el cuerpo. Pero esperás sentirte {lista|listo} para mostrarlo, y ese día no llega. La claridad aparece cuando te mostrás, no antes.",
-    decision: "Mostrar algo tuyo antes de sentir que está perfecto.",
-    riesgo: "En diciembre vas a seguir sintiendo el llamado, desde el mismo lugar.",
-    mantra: "Estoy {lista|listo} porque decido estarlo.",
+      "Hay semanas en las que te sentís con energía y todo se acomoda. Después viene un día difícil, y lo primero que soltás es a vos. Lo tuyo no es exigirte más: es no abandonarte cuando cuesta.",
+    decision: "Cuidarte en el día difícil igual que te cuidás en el día bueno.",
+    riesgo: "En diciembre vas a recordar un par de semanas muy buenas y vas a estar empezando otra vez.",
+    mantra: "Me cuido también cuando me cuesta.",
   },
-  "proposito-ser": {
-    nombre: "{La|El} que ya encontró lo suyo",
+  "salud-ser": {
+    nombre: "{La|El} que ya sabe lo que es estar bien",
     descripcion:
-      "Ya sabés qué viniste a hacer y lo estás haciendo. Ahora querés que llegue más lejos, y eso te pide una versión más grande de vos.",
-    decision: "Decir que sí a una oportunidad que tu versión de hoy todavía no se anima a tomar.",
-    riesgo: "En diciembre vas a estar haciendo lo mismo, con la sensación de que podías más.",
-    mantra: "Mi propósito crece cuando yo crezco.",
+      "Ya viviste lo que es sentirte bien en tu cuerpo y en tu cabeza. El desafío ahora es otro: que sea tu forma de vivir, y no una etapa que después se pierde.",
+    decision: "Defender tu descanso, tus horarios y tus límites como algo que no se negocia.",
+    riesgo: "En diciembre vas a estar extrañando lo bien que te sentiste alguna vez.",
+    mantra: "Estar bien es mi forma de vivir, no una etapa.",
   },
 };
 
 export const AREAS: Record<AreaId, Area> = {
   dinero: {
-    nombre: "Dinero y trabajo",
-    enFrase: "tu dinero",
+    nombre: "Dinero y vocación",
+    enFrase: "tu dinero y tu vocación",
     soltar: { titulo: "[Archivo de pobreza · dinero]", texto: "[Por qué este archivo frena su dinero y cómo se nota en el día a día.]" },
     encarnar: { titulo: "[Archivo de riqueza · dinero]", texto: "[Cómo piensa, decide y actúa {la mujer|el hombre} que ya lo encarnó.]" },
     acciones: [
       ["Anotá durante una semana todo lo que entra y todo lo que sale.", "Elegí el número que querés ver en tu cuenta a fin de año."],
-      ["Revisá un precio, un sueldo o un acuerdo que te está quedando chico.", "Separá una parte fija de lo que entra, aunque sea mínima."],
+      ["Revisá un precio, un sueldo o un acuerdo que te está quedando chico.", "Dedicale una hora fija por semana a lo que te gustaría vivir haciendo."],
       ["Tomá una decisión de dinero que venís postergando.", "Compará tus números con los de enero y escribí qué cambió en vos."],
     ],
   },
@@ -163,16 +165,17 @@ export const AREAS: Record<AreaId, Area> = {
       ["Tené la conversación que venís esquivando.", "Elegí con quién querés pasar más tiempo este año, y agendalo."],
     ],
   },
-  proposito: {
-    nombre: "Propósito y vocación",
-    enFrase: "tu propósito",
-    soltar: { titulo: "[Archivo de pobreza · propósito]", texto: "[Por qué este archivo {la|lo} deja en lo seguro en lugar de lo suyo.]" },
-    encarnar: { titulo: "[Archivo de riqueza · propósito]", texto: "[Cómo elige, se muestra y se sostiene {la mujer|el hombre} que ya lo encarnó.]" },
+  salud: {
+    nombre: "Salud interna y externa",
+    enFrase: "tu salud",
+    soltar: { titulo: "[Archivo de pobreza · salud]", texto: "[Por qué este archivo {la|lo} deja siempre para después.]" },
+    encarnar: { titulo: "[Archivo de riqueza · salud]", texto: "[Cómo se habla, descansa y se cuida {la mujer|el hombre} que ya lo encarnó.]" },
     acciones: [
-      ["Anotá durante una semana qué te da energía y qué te la saca.", "Escribí qué harías si supieras que no podés fallar."],
-      ["Dedicale una hora fija por semana a lo que te gustaría hacer de tu vida.", "Contale a alguien de confianza lo que querés hacer."],
-      ["Dá un paso visible: publicá, ofrecé o mostrá algo tuyo.", "Revisá qué cambió desde enero y elegí tu próximo paso."],
+      ["Anotá durante una semana qué te da energía y qué te la saca.", "Elegí un hábito chico que te haga bien y ponele un horario fijo."],
+      ["Reservá diez minutos por día que sean solo tuyos.", "Fijate cómo te hablás cuando algo sale mal, y escribí esa frase de otra forma."],
+      ["Sacá ese turno que venís postergando.", "Compará tu energía de hoy con la de enero y escribí qué cambió en vos."],
     ],
+    nota: "Este plan acompaña tu proceso. No reemplaza a tu médico ni a tu terapeuta.",
   },
 };
 
@@ -230,17 +233,17 @@ export const NIVELES: Record<NivelId, Nivel> = {
   ser: {
     nombre: "Ser",
     descripcion:
-      "Ya viviste resultados y sabés que funciona. Ahora el desafío es otro: que no dependa de un buen momento, sino que sea quien sos todos los días, también cuando la vida te prueba.",
+      "Ya tuviste resultados y sabés que funciona. Ahora el desafío es otro: que no dependa de un buen momento, sino que sea quien sos todos los días, también cuando la vida te prueba.",
     vivis: [
       "Ya manifestaste cosas que antes parecían imposibles.",
+      "Lo que lográs te dura un tiempo, y después se va.",
       "Cuando bajás la guardia, aparecen viejos miedos.",
-      "Sentís que te falta dar el próximo salto, y no sabés cuál es.",
     ],
-    protege: "Te deja quedarte en lo que ya lograste, donde todo es conocido.",
-    cuesta: "Tu próximo nivel: lo que ya lograste se vuelve un techo.",
-    bucle: ["Llegás a algo que soñabas", "Te acomodás en lo conseguido", "Aparece el miedo a perderlo", "Volvés a cuidar en lugar de crecer"],
-    vieja: "Cuida lo que ya logró",
-    nueva: "Crece desde lo que ya es",
+    protege: "Te deja volver a lo conocido, donde no hay nada que perder.",
+    cuesta: "Lo que ya lograste: mantenerlo te pide más que conseguirlo.",
+    bucle: ["Llegás a algo que soñabas", "Lo disfrutás un tiempo y bajás la guardia", "Aparece el miedo a perderlo", "Volvés a lo de siempre y empezás otra vez"],
+    vieja: "Llega, y no logra quedarse",
+    nueva: "Sostiene lo que logra, porque ya es suyo",
     dia: [
       { momento: "Al despertar", titulo: "Desde quien ya sos", texto: "Empezá el día con una frase en presente sobre {la mujer|el hombre} que ya sos.", pregunta: "Escribí tu frase de hoy" },
       { momento: "Durante el día", titulo: "Una decisión de tu próximo nivel", texto: "Tomá una decisión al día como la tomaría tu versión de diciembre de 2027.", pregunta: "¿Qué decisión tomaste?" },
@@ -252,22 +255,6 @@ export const NIVELES: Record<NivelId, Nivel> = {
       { foco: "Encarnarlo", texto: "Tu nuevo nivel se vuelve tu normal.", accion: "Revisá tus acuerdos, tus precios o tus vínculos, y elegí desde quien ya sos." },
     ],
   },
-};
-
-/** Un párrafo por cada cosa que marcó en «¿Qué creés que te está frenando?». */
-export const BLOQUEOS: Record<string, string> = {
-  merecer:
-    "Ese «no lo merezco» es un archivo viejo: en algún momento aprendiste que primero hay que ganárselo. Este año lo miramos de frente, porque nadie retiene lo que siente que no merece.",
-  sabotaje:
-    "Cuando llega algo bueno y se te escapa, no es mala suerte: tu sistema vuelve a lo conocido porque lo conocido se siente seguro. Verlo es el primer paso para dejar de hacerlo.",
-  constancia:
-    "No te falta disciplina. Te exigís tanto al empezar que después no se puede sostener. Por eso tu plan empieza chico.",
-  culpa:
-    "La culpa y el miedo con el dinero suelen venir de lo que escuchaste en tu casa. No los elegiste: los heredaste. Y lo heredado también se puede soltar.",
-  empezar:
-    "No saber por dónde empezar es lo más común cuando hay demasiada información. Por eso este roadmap te da un solo orden: primero esto, después lo otro.",
-  probado:
-    "Si probaste de todo y nada funcionó, no es que vos no funciones. Lo más probable es que nunca hayas sostenido una sola cosa el tiempo suficiente, con alguien al lado.",
 };
 
 /** Lo que ya intentó, en una frase. */
@@ -289,11 +276,12 @@ export const SIGUE: Record<string, string> = {
   alumna: "Ya caminamos {juntas|juntos}, y por eso este roadmap tiene otro sabor: sabés cómo trabajo.",
 };
 
-/** Lo que siente que le falta, antes del próximo paso. */
+/** Lo que siente que necesita, antes del próximo paso. */
 export const FALTA: Record<string, string> = {
-  pasos: "Nos dijiste que te falta saber exactamente qué hacer, paso a paso. Eso es justo lo que armamos {juntas|juntos}.",
-  sosten: "Nos dijiste que te falta constancia y alguien que te sostenga. Ahí es donde el acompañamiento hace la diferencia.",
-  comunidad: "Nos dijiste que te falta una comunidad {de mujeres |}en el mismo camino. No tenés que hacerlo {sola|solo}.",
+  pasos: "Nos dijiste que necesitás saber exactamente qué hacer, paso a paso. Eso es justo lo que armamos {juntas|juntos}.",
+  persona: "Nos dijiste que necesitás convertirte en la persona que ya lo tiene. De eso se trata el acompañamiento: de sostenerlo hasta que esa persona seas vos.",
+  sosten: "Nos dijiste que necesitás constancia y alguien que te sostenga. Ahí es donde el acompañamiento hace la diferencia.",
+  comunidad: "Nos dijiste que necesitás una comunidad en el mismo camino. No tenés que hacerlo {sola|solo}.",
   paula: "Nos dijiste que te gustaría un acompañamiento personalizado. Conversemos sobre cómo sería para vos.",
 };
 
@@ -302,7 +290,6 @@ export type Respuestas = {
   deseo?: string;
   dolor?: string;
   diciembre?: string;
-  bloqueos: string[];
   intentos: string[];
   falta?: string;
   sigue?: string;
@@ -315,21 +302,14 @@ export function prepararRespuestas(guardadas: Record<string, string> | null | un
     deseo: r.deseo || undefined,
     dolor: r.dolor || undefined,
     diciembre: r.diciembre || undefined,
-    bloqueos: lista("bloqueos").filter((id) => Object.hasOwn(BLOQUEOS, id)),
     intentos: lista("intentos"),
     falta: Object.hasOwn(FALTA, r.falta ?? "") ? r.falta : undefined,
     sigue: Object.hasOwn(SIGUE, r.sigue ?? "") ? r.sigue : undefined,
   };
 }
 
-/** El texto de una opción del formulario («Siento que no lo merezco»). */
-export function textoOpcion(preguntaId: string, opcionId: string): string {
-  const pregunta = PREGUNTAS.find((p) => p.id === preguntaId);
-  return (pregunta && pregunta.tipo !== "abierta" && pregunta.opciones.find((o) => o.id === opcionId)?.texto) || "";
-}
-
-// Links enviados antes del 18/12 traen perfiles viejos («vinculos-sostener»): se llevan al más cercano.
-const AREA_VIEJA: Record<string, AreaId> = { vinculos: "amor", salud: "proposito" };
+// Links de pruebas anteriores traen perfiles viejos («vinculos-sostener»): se llevan al más cercano.
+const AREA_VIEJA: Record<string, AreaId> = { vinculos: "amor", proposito: "dinero" };
 const NIVEL_VIEJO: Record<string, NivelId> = { infoxicacion: "hacer", entretenimiento: "sentir", sostener: "ser" };
 
 export type Roadmap = { perfil: Perfil; area: Area; nivel: Nivel; areaId: AreaId; nivelId: NivelId };

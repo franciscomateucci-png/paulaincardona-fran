@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// After applying: one single action, the next step her answers led to (WhatsApp, calendar or course).
+// After applying, only for who goes on by WhatsApp: it opens by itself (who books a call goes straight to /agenda).
 export default function AplicacionEnviadaPage() {
   return (
     <>

@@ -1,10 +1,20 @@
 /**
- * Short-lived cookie the server action leaves for /aplicar/enviada: the Meta event id (to deduplicate
- * the pixel Lead against the server one), where the person goes next and that link. Not httpOnly on
- * purpose: the thank-you page reads it in the browser. It names a destination, never the internal path.
+ * Short-lived cookie the server action leaves for the page the person lands on after applying
+ * (/aplicar/enviada or /agenda): the Meta event id (to deduplicate the pixel Lead against the server
+ * one), where she goes next, and her details to fill in the calendar for her. Not httpOnly on purpose:
+ * that page reads it in her own browser and deletes it (see useAplicacion.ts). It names a destination,
+ * never the internal path.
  */
 export const COOKIE_APLICACION = "aplicacion";
 
 export type Destino = "whatsapp" | "agenda";
 
-export type DatosCookieAplicacion = { e: string; d: Destino; w: string };
+export type DatosCookieAplicacion = {
+  evento: string;
+  destino: Destino;
+  /** WhatsApp link, or "" while the team's numbers are missing. */
+  link: string;
+  nombre: string;
+  email: string;
+  codigo: string;
+};

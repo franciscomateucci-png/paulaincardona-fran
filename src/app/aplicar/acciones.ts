@@ -29,7 +29,7 @@ const SITIO = "https://masterclass.paulaincardona.com";
 /**
  * Application form: validates, scores on the server (never trusts the browser) and sends the lead
  * with its qualification to the team. The answers are saved so the roadmap can quote them. Then the
- * person goes to /aplicar/enviada, which shows her next step: WhatsApp or the calendar.
+ * person goes straight to her next step: the calendar, or /aplicar/enviada, which opens WhatsApp.
  *
  * Env vars (Vercel, all optional: without them that step is skipped and logged):
  *   APLICACION_WEBHOOK_URL           where the full application goes (e.g. a GoHighLevel inbound webhook)
@@ -108,7 +108,14 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     fbclid: atribucion.fbclid,
   };
 
-  const cookie: DatosCookieAplicacion = { e: eventId, d: destino, w: linkDestino(destino, contacto.nombre, codigo) };
+  const cookie: DatosCookieAplicacion = {
+    evento: eventId,
+    destino,
+    link: destino === "whatsapp" ? linkDestino(destino, contacto.nombre, codigo, "aplicacion") : "",
+    nombre: contacto.nombre,
+    email: contacto.email,
+    codigo,
+  };
   // base64url: only cookie-safe characters, whatever the link carries.
   const valorCookie = Buffer.from(JSON.stringify(cookie)).toString("base64url");
   (await cookies()).set(COOKIE_APLICACION, valorCookie, { maxAge: 600, path: "/", sameSite: "lax" });
@@ -152,7 +159,7 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     }),
   );
 
-  redirect("/aplicar/enviada");
+  redirect(destino === "agenda" ? "/agenda" : "/aplicar/enviada");
 }
 
 /** Posts the application to APLICACION_WEBHOOK_URL. Never throws; true if it was accepted. */

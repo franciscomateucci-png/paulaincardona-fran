@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AGENDA } from "@/components/agenda/contenido";
-import { CalendarioGhl } from "@/components/agenda/CalendarioGhl";
+import { AvisoAplicacion } from "@/components/agenda/AvisoAplicacion";
+import { Calendario } from "@/components/agenda/Calendario";
 import { Franja, MarcoAgenda } from "@/components/agenda/MarcoAgenda";
 import { FOTOS } from "@/components/registro-webinar/fotos";
 import { Pie } from "@/components/registro-webinar/Pie";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Booking page after the webinar. Desktop: intro and points on the left, calendar on the right.
+// Booking page after the webinar, and where the form sends who can invest USD 500 or more. Desktop: intro and points on the left, calendar on the right.
 // Phone: intro, then the calendar right away, then the points.
 export default function AgendaPage() {
   return (
@@ -26,6 +27,7 @@ export default function AgendaPage() {
           <div className="flex justify-center lg:justify-start">
             <Logo />
           </div>
+          <AvisoAplicacion />
 
           <div className="mt-8 grid gap-10 md:mt-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-x-14 lg:gap-y-10">
             {/* Intro: Paula's photo + headline */}
@@ -69,7 +71,7 @@ export default function AgendaPage() {
                   </h2>
                   <p className="mt-1 text-[13px] text-gris">{AGENDA.bajadaCalendario}</p>
                 </div>
-                <CalendarioGhl />
+                <Calendario />
               </div>
             </section>
 

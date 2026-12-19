@@ -1,9 +1,10 @@
 // Textos de la landing de aplicación post-masterclass (/aplicar).
 // Lo que está entre [corchetes] todavía falta confirmar: en la página se ve resaltado en amarillo.
 // Trato de «vos» y voz de Paula en primera persona, como en el registro.
+// Hay varios tickets: la duración y los encuentros en vivo dependen del producto, así que acá no se prometen.
 
 import type { Destino } from "./cookie";
-import type { Camino } from "./preguntas";
+import { PREGUNTAS, type Camino } from "./preguntas";
 
 export const CIERRE_APLICACIONES = "23 de diciembre";
 
@@ -35,31 +36,6 @@ export const PROBLEMA = {
   remate: "No te falta información. Te falta acompañamiento.",
 };
 
-// Hay varios tickets: la duración y los encuentros en vivo dependen del producto, así que acá no se prometen.
-// Los pilares también cierran el roadmap: lo que cambia va como {femenino|masculino} (src/lib/trato.ts).
-export const ACOMPANAMIENTO = {
-  antetitulo: "Implementación 2027",
-  titulo: "No es otro curso. Es hacerlo juntas.",
-  bajada: "Todo lo que viste en la masterclass, llevado a tu vida real, paso a paso.",
-  pilares: [
-    {
-      numero: "I",
-      titulo: "Acompañamiento cercano",
-      texto: "Conmigo y con mi equipo desde enero, para que no lo sueltes justo cuando cuesta.",
-    },
-    {
-      numero: "II",
-      titulo: "Implementar, no acumular",
-      texto: "Nada de teoría nueva: llevamos los archivos de riqueza a tu dinero, tus vínculos y tu propósito.",
-    },
-    {
-      numero: "III",
-      titulo: "Sostener la frecuencia",
-      texto: "Una comunidad {de mujeres |}en el mismo camino, para volver a tu centro cada vez que haga falta.",
-    },
-  ],
-};
-
 export const ROADMAP = {
   antetitulo: "Tu regalo por aplicar",
   titulo: "Tu roadmap 2027 personalizado",
@@ -67,9 +43,9 @@ export const ROADMAP = {
     "Con tus respuestas armamos tu roadmap: por dónde empezar, qué soltar primero y cómo encarnar a la mujer que manifiesta tu 2027. Es tuyo, decidas lo que decidas después.",
   etiqueta: "Hecho para vos",
   areas: [
-    { titulo: "Dinero", texto: "tu próximo nivel de ingresos" },
+    { titulo: "Dinero", texto: "tus ingresos y tu vocación" },
     { titulo: "Amor", texto: "pareja, familia y vos" },
-    { titulo: "Propósito", texto: "lo que viniste a hacer" },
+    { titulo: "Salud", texto: "tu mente, tu energía y tu cuerpo" },
   ],
 };
 
@@ -80,55 +56,9 @@ export const PASOS = {
   antetitulo: "Cómo funciona",
   titulo: "Tres pasos, y empezás",
   items: [
-    { titulo: "Completás tu aplicación", texto: "10 preguntas sobre tu momento y lo que querés para 2027. Te lleva unos 5 minutos." },
+    { titulo: "Completás tu aplicación", texto: `${PREGUNTAS.length} preguntas sobre tu momento y lo que querés para 2027. Te lleva unos 5 minutos.` },
     { titulo: "Recibís tu roadmap", texto: "Te llega por mail: qué te está frenando, qué soltar y tu plan de enero a marzo." },
     { titulo: "Elegimos tu camino", texto: "Según tus respuestas, te mostramos cómo implementar tu 2027 con nosotras." },
-  ],
-};
-
-export const PARA_QUIEN = {
-  si: {
-    titulo: "Es para vos si…",
-    items: [
-      "Viste la masterclass y sentiste que este es tu momento.",
-      "Ya sabés lo que querés para 2027 y no querés hacerlo sola.",
-      "Estás dispuesta a comprometerte desde enero.",
-    ],
-  },
-  no: {
-    titulo: "No es para vos si…",
-    items: [
-      "Buscás una técnica mágica sin hacer tu parte.",
-      "Querés más información, no implementarla.",
-    ],
-  },
-};
-
-export const PREGUNTAS_FRECUENTES = {
-  titulo: "Preguntas frecuentes",
-  items: [
-    {
-      pregunta: "¿Aplicar tiene algún costo?",
-      respuesta: "No. Aplicar es gratis y tu roadmap personalizado es tuyo, decidas lo que decidas.",
-    },
-    {
-      pregunta: "¿Cuánto cuesta el acompañamiento?",
-      respuesta:
-        "Hay distintos caminos según tu momento. Con tu aplicación te recomendamos el que va con vos y te lo mostramos apenas terminás.",
-    },
-    {
-      pregunta: "¿Se puede pagar en cuotas?",
-      respuesta: "Sí, podés pagar en cuotas. Te contamos las opciones cuando veamos juntas tu camino.",
-    },
-    { pregunta: "¿Cuándo empieza?", respuesta: "En enero de 2027." },
-    {
-      pregunta: "No pude ver la masterclass completa, ¿puedo aplicar?",
-      respuesta: "Sí. Tu roadmap se arma con lo que nos contás en la aplicación, hayas visto la masterclass o no.",
-    },
-    {
-      pregunta: "¿Hasta cuándo puedo aplicar?",
-      respuesta: `Hasta el ${CIERRE_APLICACIONES}. Después cerramos las aplicaciones para preparar el arranque de enero.`,
-    },
   ],
 };
 
@@ -151,26 +81,28 @@ export const MODAL = {
   siguiente: "Siguiente",
 };
 
-/** Después de aplicar. El texto y el botón cambian según el destino de cada persona. */
+/** Cuánto tarda el mail del roadmap. Es la espera de la automatización: docs/mailerlite-roadmap.md. */
+const ESPERA_ROADMAP = "en unos 15 minutos";
+
+/** Después de aplicar, para quien va a WhatsApp: se abre solo, y el botón queda por si no se abrió. */
 export const ENVIADA = {
-  franja: "Aplicación recibida ✦ Falta un paso",
+  franja: "Aplicación recibida ✦ Seguimos por WhatsApp",
   antetitulo: "Aplicación recibida",
   titulo: "¡Gracias por aplicar!",
   manuscrita: "tu roadmap ya se está armando",
-  destinos: {
-    whatsapp: {
-      texto: "Tu roadmap 2027 se está armando con tus respuestas: te llega por mail en unos minutos. Mientras tanto, escribinos por WhatsApp: con tus respuestas te contamos cómo seguir.",
-      boton: "Escribir por WhatsApp",
-      bajada: "Se abre WhatsApp con el mensaje listo",
-    },
-    agenda: {
-      texto: "Tu roadmap 2027 se está armando con tus respuestas: te llega por mail en unos minutos. Por lo que nos contaste, el próximo paso es una charla con mi equipo: elegí el día y el horario que te queden cómodos.",
-      boton: "Elegir el día de mi llamada",
-      bajada: "20 minutos con mi equipo",
-    },
-  },
+  texto: `Te llevamos a WhatsApp para seguir con mi equipo. Tu roadmap 2027 te llega por mail ${ESPERA_ROADMAP}.`,
+  boton: "Abrir WhatsApp",
+  bajada: "Si no se abrió solo, tocá acá",
+  /** Si la página se abre sin venir del formulario. */
+  sinDatos: `Si ya completaste tu aplicación, tu roadmap 2027 te llega por mail ${ESPERA_ROADMAP}. Mirá también en Promociones y Spam.`,
   /** Mientras falte el número (solo se ve si no está cargado). */
   falta: { whatsapp: "[Falta el número de WhatsApp del equipo]" },
+};
+
+/** En /agenda, para quien llega directo del formulario. */
+export const AVISO_AGENDA = {
+  titulo: "¡Gracias por aplicar! Falta un paso",
+  texto: `Tu roadmap 2027 te llega por mail ${ESPERA_ROADMAP}. Ahora elegí el día y el horario para verlo con mi equipo.`,
 };
 
 /**
@@ -185,10 +117,14 @@ function numeroWhatsapp(codigo: string): string {
   return WHATSAPP_EQUIPO[parseInt(codigo, 36) % WHATSAPP_EQUIPO.length] ?? "";
 }
 
+/** De dónde sale el mensaje: al terminar el formulario, o al final del roadmap. */
+type Origen = "aplicacion" | "roadmap";
+
 /** Mensaje que la persona le manda al equipo. El código une el chat con su aplicación. */
-export function mensajeWhatsapp(nombre: string, codigo: string) {
-  return `¡Hola! Soy ${nombre}. Completé mi aplicación y quiero saber cómo seguir con mi 2027 🤍 (código ${codigo})`;
-}
+const MENSAJE: Record<Origen, string> = {
+  aplicacion: "Completé mi aplicación y vengo a buscar mi roadmap 2027",
+  roadmap: "Ya vi mi roadmap y quiero saber cómo seguir con mi 2027",
+};
 
 /** A dónde va cada camino. Llamada y alto ticket agendan igual: el equipo los distingue en GHL. */
 export const DESTINO: Record<Camino, Destino> = {
@@ -197,9 +133,10 @@ export const DESTINO: Record<Camino, Destino> = {
   "alto-ticket": "agenda",
 };
 
-/** El link del botón del próximo paso, o "" si todavía falta el número de WhatsApp. */
-export function linkDestino(destino: Destino, nombre: string, codigo: string): string {
+/** El link del próximo paso, o "" si todavía falta el número de WhatsApp. */
+export function linkDestino(destino: Destino, nombre: string, codigo: string, origen: Origen): string {
   if (destino === "agenda") return "/agenda";
   const numero = numeroWhatsapp(codigo);
-  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensajeWhatsapp(nombre, codigo))}` : "";
+  const mensaje = `¡Hola! Soy ${nombre}. ${MENSAJE[origen]} 🤍 (código ${codigo})`;
+  return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}` : "";
 }
