@@ -55,8 +55,10 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* ---------- Movimiento: suave y poco. Nada se mueve si la persona pidió menos movimiento. ---------- */

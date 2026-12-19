@@ -1,0 +1,205 @@
+/* The roadmap as a mini app on the phone: touch, the chapter bar, the index sheet and the pieces that move.
+   Outside @layer, so these rules win over Tailwind utilities on the same element. */
+
+/* ---------- Touch ---------- */
+
+.mini-app {
+  -webkit-tap-highlight-color: transparent;
+}
+.mini-app :is(button, a, label, summary) {
+  touch-action: manipulation;
+}
+.mini-app button {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The tap highlight is off, so every button answers when the finger lands. */
+.mini-app button:active:not(:disabled) {
+  opacity: 0.82;
+}
+
+/* Swipe track: the peeking card already says there is more. */
+.pista {
+  scrollbar-width: none;
+}
+.pista::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Chapter bar and index ---------- */
+
+.barra-capitulos {
+  pointer-events: none;
+}
+.barra-oculta {
+  opacity: 0;
+  visibility: hidden;
+}
+.barra-oculta * {
+  pointer-events: none;
+}
+
+.hoja-indice {
+  width: 100%;
+  max-width: 30rem;
+  margin: auto auto 0;
+  border-radius: 22px 22px 0 0;
+}
+@media (width >= 40rem) {
+  .hoja-indice {
+    margin-bottom: 1.5rem;
+    border-radius: 22px;
+  }
+}
+
+/* On phones: the page stays still behind the index, and the bar leaves room while she writes. */
+@media (pointer: coarse) {
+  html:has(.hoja-indice[open]) {
+    overflow: hidden;
+  }
+  .mini-app:has(textarea:focus) .barra-capitulos {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- Hold to let go ---------- */
+
+.mantener-relleno {
+  clip-path: inset(0 100% 0 0);
+}
+.mantener[data-apretado] .mantener-relleno {
+  clip-path: inset(0);
+  /* Same time as ESPERA_MS (Archivos.tsx). Linear: it is a progress, not a gesture. */
+  transition: clip-path 1.1s linear;
+}
+
+/* ---------- Time slider ---------- */
+
+.deslizador {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: grab;
+  /* The finger moves it sideways; up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+.deslizador::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--color-linea);
+}
+.deslizador::-moz-range-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--color-linea);
+}
+.deslizador::-webkit-slider-thumb {
+  appearance: none;
+  width: 2rem;
+  height: 2rem;
+  margin-top: calc(3px - 1rem);
+  border: 4px solid var(--color-papel);
+  border-radius: 50%;
+  background: var(--color-acento);
+  box-shadow: 0 2px 8px rgb(28 36 48 / 0.35);
+}
+.deslizador::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 4px solid var(--color-papel);
+  border-radius: 50%;
+  background: var(--color-acento);
+  box-shadow: 0 2px 8px rgb(28 36 48 / 0.35);
+}
+.deslizador:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+  border-radius: 99px;
+}
+
+/* ---------- Motion. None of it runs if she asked for less. ---------- */
+
+/* The loop lights up one step at a time, over and over. */
+.bucle-paso::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 3px solid var(--color-acento);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes bucle-paso {
+  0%, 30%, 100% { opacity: 0; }
+  8%, 20% { opacity: 1; }
+}
+@keyframes luna-llena {
+  from { scale: 0.8; }
+  50% { scale: 1.12; }
+}
+@keyframes marca-hecha {
+  from { opacity: 0; scale: 0.6; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pista {
+    scroll-behavior: smooth;
+  }
+  .mini-app button {
+    transition-duration: 0.15s;
+  }
+  .barra-capitulos {
+    transition: opacity 0.25s ease, visibility 0.25s;
+  }
+  .mantener-relleno {
+    transition: clip-path 0.2s var(--curva-sale);
+  }
+  .bucle-paso::after {
+    animation: bucle-paso 6s calc(var(--i) * 1.5s) linear infinite;
+  }
+  .luna-llena {
+    animation: luna-llena 0.45s var(--curva-sale);
+  }
+  .marca-hecha {
+    animation: marca-hecha 0.2s var(--curva-sale);
+  }
+
+  .hoja-indice {
+    translate: 0 100%;
+    transition:
+      translate 0.32s var(--curva-sale),
+      overlay 0.32s allow-discrete,
+      display 0.32s allow-discrete;
+  }
+  .hoja-indice[open] {
+    translate: 0 0;
+  }
+  .hoja-indice::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.25s ease,
+      overlay 0.32s allow-discrete,
+      display 0.32s allow-discrete;
+  }
+  .hoja-indice[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .hoja-indice[open] {
+      translate: 0 100%;
+    }
+    .hoja-indice[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@media print {
+  .bucle-paso::after {
+    content: none;
+  }
+}

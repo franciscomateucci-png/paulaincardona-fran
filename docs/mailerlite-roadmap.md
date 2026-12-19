@@ -39,8 +39,8 @@ publicar: MailerLite ignora los campos que no existen, y el mail saldría con el
 respuestas» y que le llega «en unos minutos». Si el mail entra al instante, se nota que no se armó nada. Además,
 esos minutos alcanzan para que escriba por WhatsApp o elija su horario antes de abrir el regalo.
 
-Si se cambia la espera, revisar que la web siga diciendo la verdad: los textos están en `DESTINO`
-(`src/components/aplicar/contenido.ts`).
+Si se cambia la espera, revisar que la web siga diciendo la verdad: los textos están en
+`ENVIADA.destinos` (`src/components/aplicar/contenido.ts`).
 
 Para cambiarla en una automatización activa: pausarla, editar el paso Delay y volver a activarla.
 

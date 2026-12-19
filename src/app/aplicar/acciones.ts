@@ -8,6 +8,7 @@ import { enviarRegistroAMeta } from "@/lib/meta-capi";
 import { sumarAlGrupo } from "@/lib/mailerlite";
 import { crearToken } from "@/lib/roadmap-token";
 import { atribucionDe, registrarLead } from "@/lib/sierra";
+import type { Trato } from "@/lib/trato";
 import { buscarPais } from "@/components/registro-webinar/paises";
 import { PREGUNTAS, calificar, normalizar, respuestasEnTexto, respuestasLegibles } from "@/components/aplicar/preguntas";
 import { guardarRespuestas, nuevaClave } from "@/lib/aplicaciones";
@@ -80,7 +81,8 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
 
   const cabeceras = await headers();
   const clave = nuevaClave();
-  const token = crearToken({ nombre: contacto.nombre, perfil: calificacion.perfil, camino: calificacion.camino, codigo, clave });
+  const trato: Trato = datos.get("trato") === "m" ? "m" : "f";
+  const token = crearToken({ nombre: contacto.nombre, perfil: calificacion.perfil, camino: calificacion.camino, codigo, clave, trato });
   const sitio = process.env.VERCEL_ENV === "production" ? SITIO : `http://${cabeceras.get("host")}`;
   const destino = DESTINO[calificacion.camino];
 
@@ -90,6 +92,8 @@ export async function enviarAplicacion(_anterior: EstadoAplicacion, datos: FormD
     ...contacto,
     ...calificacion,
     destino,
+    // How the person asked to be addressed, so the team writes and speaks the same way.
+    trato: trato === "m" ? "masculino" : "femenino",
     // Ya invirtió en cursos, terapia o mentorías: le resulta más fácil volver a invertir.
     compradora: /cursos|terapia/.test(respuestas.intentos) ? "si" : "no",
     // The team pastes this link in the WhatsApp chat or opens it before the call.

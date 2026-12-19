@@ -44,9 +44,9 @@ export default function MuestraPerfilPage(props: PageProps<"/roadmap/muestra/[pe
 
 async function Muestra({ params, searchParams }: PageProps<"/roadmap/muestra/[perfil]">) {
   const { perfil } = await params;
-  const { sin, largo } = await searchParams;
+  const { sin, largo, trato } = await searchParams;
   const roadmap = BORRADOR ? armarRoadmap(perfil) : null;
   if (!roadmap) notFound();
-  const datos = { nombre: "Muestra Ejemplo", perfil, camino: "llamada", codigo: "MUESTRA" } as const;
+  const datos = { nombre: "Muestra Ejemplo", perfil, camino: "llamada", codigo: "MUESTRA", trato: trato === "m" ? "m" : "f" } as const;
   return <RoadmapPersonal datos={datos} roadmap={roadmap} respuestas={prepararRespuestas(sin ? null : { ...EJEMPLO, deseo: DESEO[roadmap.areaId], ...(largo ? LARGO : {}) })} />;
 }

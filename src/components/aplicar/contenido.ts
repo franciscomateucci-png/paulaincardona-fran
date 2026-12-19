@@ -36,6 +36,7 @@ export const PROBLEMA = {
 };
 
 // Hay varios tickets: la duración y los encuentros en vivo dependen del producto, así que acá no se prometen.
+// Los pilares también cierran el roadmap: lo que cambia va como {femenino|masculino} (src/lib/trato.ts).
 export const ACOMPANAMIENTO = {
   antetitulo: "Implementación 2027",
   titulo: "No es otro curso. Es hacerlo juntas.",
@@ -54,7 +55,7 @@ export const ACOMPANAMIENTO = {
     {
       numero: "III",
       titulo: "Sostener la frecuencia",
-      texto: "Una comunidad de mujeres en el mismo camino, para volver a tu centro cada vez que haga falta.",
+      texto: "Una comunidad {de mujeres |}en el mismo camino, para volver a tu centro cada vez que haga falta.",
     },
   ],
 };
@@ -142,6 +143,8 @@ export const MODAL = {
   progreso: "Pregunta",
   tituloDatos: "¿A dónde te mandamos tu roadmap?",
   ayudaDatos: "Tu roadmap te llega a este mail.",
+  trato: "En tu roadmap te hablamos en",
+  tratos: { f: "Femenino", m: "Masculino" },
   enviar: "Enviar mi aplicación",
   enviando: "Enviando tu aplicación…",
   atras: "Atrás",

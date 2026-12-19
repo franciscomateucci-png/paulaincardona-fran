@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { Acceso } from "@/components/roadmap/Acceso";
 import { RoadmapPersonal } from "@/components/roadmap/RoadmapPersonal";
 import { armarRoadmap, prepararRespuestas } from "@/components/roadmap/perfiles";
-import { leerRespuestas } from "@/lib/aplicaciones";
+import { leerDiario, leerRespuestas } from "@/lib/aplicaciones";
 import { COOKIE_ROADMAP, leerToken } from "@/lib/roadmap-token";
 
 export const metadata: Metadata = {
@@ -28,6 +28,8 @@ async function Contenido() {
   const datos = leerToken((await cookies()).get(COOKIE_ROADMAP)?.value);
   const roadmap = datos && armarRoadmap(datos.perfil);
   if (!datos || !roadmap) return <Acceso />;
-  const guardadas = datos.clave ? await leerRespuestas(datos.codigo, datos.clave) : null;
-  return <RoadmapPersonal datos={datos} roadmap={roadmap} respuestas={prepararRespuestas(guardadas)} />;
+  const [guardadas, diario] = datos.clave
+    ? await Promise.all([leerRespuestas(datos.codigo, datos.clave), leerDiario(datos.codigo, datos.clave)])
+    : [null, null];
+  return <RoadmapPersonal datos={datos} roadmap={roadmap} respuestas={prepararRespuestas(guardadas)} diario={diario} />;
 }

@@ -30,6 +30,7 @@ export const ACCESO = {
 
 /**
  * {nombre}, {area} y {nivel} se reemplazan con los datos de cada persona (ver «personalizar»).
+ * {femenino|masculino} se resuelve según cómo eligió que le hablemos (ver src/lib/trato.ts).
  * Las secciones se numeran solas (01, 02…): «Lo que te frena» solo aparece si hay respuestas.
  */
 export const PAGINA = {
@@ -37,6 +38,16 @@ export const PAGINA = {
   salir: "No soy",
   guardar: "Guardar como PDF",
   guardarAyuda: "En la pantalla que se abre, elegí «Guardar como PDF».",
+  /** Barra de abajo e índice: para moverse con el pulgar. */
+  barra: {
+    empezar: "Empezar mi recorrido",
+    seguir: "Seguir donde dejé",
+    indice: "Índice",
+    abrirIndice: "Abrir el índice",
+    siguiente: "Ir a la sección siguiente",
+    cerrar: "Cerrar",
+    practica: "Ir a mi práctica de hoy",
+  },
   /** Al pie de cada hoja del PDF, después del nombre. */
   pie: "Roadmap 2027 · Personal y confidencial",
   portada: {
@@ -66,18 +77,25 @@ export const PAGINA = {
     instruccion: "Todo lo que sigue sale de lo que respondiste en tu aplicación. Leelo con calma, con un cuaderno cerca, y subrayá lo que te incomode: por ahí es.",
   },
   nivel: { antetitulo: "Tu nivel", titulo: "Hoy estás en el nivel del", vivis: "Así lo vivís", protege: "Lo que te protege", cuesta: "Lo que te cuesta" },
-  frenos: { antetitulo: "Lo que te frena", titulo: "Lo que nos dijiste que te frena", intro: "Lo marcaste vos en tu aplicación. Esto es lo que hay detrás:" },
+  frenos: { antetitulo: "Lo que te frena", titulo: "Lo que nos dijiste que te frena", intro: "Lo marcaste vos en tu aplicación.", tocar: "Tocá cada uno para ver qué hay detrás." },
   bucle: {
     antetitulo: "Tu vieja identidad",
     titulo: "Tu vieja identidad es adictiva",
     texto: "Entre quien sos hoy y quien querés ser hay una línea. Cada vez que la estás por cruzar, tu vieja identidad te tira para atrás. No porque sea mala: porque es lo conocido, y lo conocido se siente seguro.",
     remate: "Verlo es lo primero que lo rompe",
+    boton: "Cortar el bucle",
   },
-  archivos: { antetitulo: "Tus archivos", titulo: "El archivo que soltás y el que instalás", soltar: "Soltás", encarnar: "Encarnás" },
+  archivos: {
+    antetitulo: "Tus archivos", titulo: "El archivo que soltás y el que instalás", soltar: "Soltás", encarnar: "Encarnás",
+    mantener: "Mantené apretado para soltarlo",
+    ayuda: "Dejá el dedo apoyado un segundo más",
+    espera: "Soltá el de arriba para ver el nuevo",
+    soltado: "Ya lo soltaste",
+  },
   plan: {
     antetitulo: "Tu plan",
     titulo: "Del hacer al ser, en tres meses",
-    texto: "Primero hacés algo distinto. Después lo empezás a sentir. Al final, ya sos esa mujer. En ese orden.",
+    texto: "Primero hacés algo distinto. Después lo empezás a sentir. Al final, ya sos {esa mujer|ese hombre}. En ese orden.",
     progreso: "pasos hechos",
     nota: "Tu avance se guarda en este dispositivo.",
   },
@@ -87,9 +105,29 @@ export const PAGINA = {
     vieja: "Vieja identidad",
     nueva: "Nueva identidad",
     intro: "La decisión que tu vieja identidad no tomaría:",
+    boton: "Me comprometo",
+    firma: "Me comprometí el",
+    /** Solo en el PDF, si todavía no firmó. */
+    papel: "Firma y fecha:",
     texto: "No va a ser cómodo, y los resultados van a tardar un poco en aparecer. Al principio tu realidad todavía muestra a quien fuiste. Sostené la decisión igual.",
   },
-  dia: { antetitulo: "Tu práctica diaria", titulo: "Cada día empieza de cero", texto: "Tres momentos cortos, durante siete días. Marcá cada día que lo hagas." },
+  dia: {
+    antetitulo: "Tu práctica diaria",
+    titulo: "Cada día empieza de cero",
+    texto: "Tres momentos cortos, durante siete días. Escribí aunque sea una palabra: cada día llena su luna.",
+    /** En el PDF no se escribe en la pantalla: se marca a mano. */
+    textoPapel: "Tres momentos cortos, durante siete días. Marcá cada día que lo hagas.",
+    dia: "Día",
+    de: "de",
+    completo: "Día completo",
+    sigue: "Mañana seguís con el día",
+    semana: "Completaste los siete días. Leé lo que escribiste el primero y compará.",
+    guardando: "Guardando…",
+    guardado: "Guardado",
+    sinGuardar: "Quedó guardado en este dispositivo. Lo volvemos a intentar cuando sigas escribiendo.",
+    // El equipo tiene el link (roadmap_url en GHL): no prometer que nadie más lo lee.
+    quienLee: "Se guarda con tu link personal. Solo lo leen vos y el equipo de Paula.",
+  },
   futuro: {
     antetitulo: "Dos caminos",
     titulo: "Si nada cambia…",
@@ -102,16 +140,19 @@ export const PAGINA = {
     hoy: "hoy",
     despues: "marzo",
     nota: "Dibujo ilustrativo: cada proceso tiene su tiempo.",
+    deslizar: "Deslizá de hoy a marzo",
+    /** Lo que se lee al mover el dibujo: al principio, a mitad de camino y al final. */
+    etapas: ["Al principio, lo de siempre pesa más.", "A mitad de camino, los dos pesan parecido.", "Lo nuevo ya pesa más que lo de siempre."],
   },
   mantra: { antetitulo: "Tu mantra", intro: "repetilo cada mañana, antes de mirar el teléfono" },
   carta: {
     antetitulo: "Una carta para vos",
-    saludo: "Querida {nombre}:",
+    saludo: "{Querida|Querido} {nombre}:",
     // Si no sabemos hace cuánto la sigue (ver SIGUE en perfiles.ts).
     abre: "Gracias por animarte a mirar esto.",
     parrafos: [
       "Ponerle nombre a lo que te frena en {area} ya es más honesto que cualquier lista de propósitos.",
-      "Quiero que te quedes con una sola idea: no necesitás ser otra. Necesitás dejar de volver a la que ya no sos. Eso se entrena, un día a la vez, y con alguien al lado cuesta mucho menos.",
+      "Quiero que te quedes con una sola idea: no necesitás ser {otra|otro}. Necesitás dejar de volver {a la|al} que ya no sos. Eso se entrena, un día a la vez, y con alguien al lado cuesta mucho menos.",
       "Guardá este roadmap y volvé a leerlo en marzo. Ojalá te cueste reconocerte.",
     ],
     despedida: "Te abrazo fuerte,",
@@ -135,12 +176,12 @@ export function recortar(texto: string, largo: number): string {
 /** El cierre cambia según el camino de cada persona, sin nombrarlo nunca y sin precios. */
 export const PROXIMO_PASO: Record<Camino, { titulo: string; texto: string; boton: string }> = {
   whatsapp: {
-    titulo: "{nombre}, ya tenés el mapa. Hagámoslo juntas.",
+    titulo: "{nombre}, ya tenés el mapa. Hagámoslo {juntas|juntos}.",
     texto: "Escribinos por WhatsApp y te contamos cómo seguir con tu 2027.",
     boton: "Escribir por WhatsApp",
   },
   llamada: {
-    titulo: "{nombre}, ya tenés el mapa. Hagámoslo juntas.",
+    titulo: "{nombre}, ya tenés el mapa. Hagámoslo {juntas|juntos}.",
     texto: "Conversemos 20 minutos sobre tu roadmap y sobre cómo acompañarte desde enero.",
     boton: "Elegir el día de mi llamada",
   },

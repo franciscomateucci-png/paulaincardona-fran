@@ -3,6 +3,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import type { Camino } from "@/components/aplicar/preguntas";
 import { claveValida } from "./aplicaciones";
+import type { Trato } from "./trato";
 
 /**
  * Personal roadmap link (/r/<token>). The token carries everything the roadmap needs, so there is no
@@ -19,6 +20,8 @@ export type DatosRoadmap = {
   codigo: string;
   /** Key of the saved answers (lib/aplicaciones.ts), so the roadmap can quote them. */
   clave?: string;
+  /** How the roadmap speaks to the person. Links made before this existed are feminine. */
+  trato?: Trato;
 };
 
 const CAMINOS: readonly Camino[] = ["whatsapp", "llamada", "alto-ticket"];
@@ -43,7 +46,7 @@ export function crearToken(datos: DatosRoadmap): string | null {
   }
   const iv = randomBytes(LARGO_IV);
   const cifrador = createCipheriv(ALGORITMO, k, iv);
-  const compacto = JSON.stringify([datos.nombre, datos.perfil, datos.camino, datos.codigo, datos.clave]);
+  const compacto = JSON.stringify([datos.nombre, datos.perfil, datos.camino, datos.codigo, datos.clave, datos.trato]);
   const texto = Buffer.concat([cifrador.update(compacto, "utf8"), cifrador.final()]);
   return Buffer.concat([iv, cifrador.getAuthTag(), texto]).toString("base64url");
 }
@@ -57,11 +60,11 @@ export function leerToken(token: string | undefined): DatosRoadmap | null {
     const descifrador = createDecipheriv(ALGORITMO, k, bytes.subarray(0, LARGO_IV), { authTagLength: LARGO_SELLO });
     descifrador.setAuthTag(bytes.subarray(LARGO_IV, LARGO_IV + LARGO_SELLO));
     const texto = Buffer.concat([descifrador.update(bytes.subarray(LARGO_IV + LARGO_SELLO)), descifrador.final()]);
-    const [nombre, perfil, camino, codigo, clave] = JSON.parse(texto.toString("utf8")) as [string, string, string, string, unknown];
+    const [nombre, perfil, camino, codigo, clave, trato] = JSON.parse(texto.toString("utf8")) as [string, string, string, string, unknown, unknown];
     // Links made before the paths changed carry an old one: they fall back to WhatsApp.
     const vigente = CAMINOS.find((c) => c === camino) ?? "whatsapp";
     // Older links carried other data in that slot: only a real key is kept.
-    return { nombre, perfil, camino: vigente, codigo, clave: claveValida(clave) ? clave : undefined };
+    return { nombre, perfil, camino: vigente, codigo, clave: claveValida(clave) ? clave : undefined, trato: trato === "m" ? "m" : "f" };
   } catch {
     return null;
   }

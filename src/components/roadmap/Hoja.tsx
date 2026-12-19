@@ -31,7 +31,7 @@ export function Hoja({
           <BordeRasgado lado="arriba" color={borde} semilla={tono.length * 7} />
         </div>
       )}
-      <div className="mx-auto w-full max-w-4xl px-5 py-16 sm:px-8 md:py-24 print:px-[16mm] print:py-[12mm]">{children}</div>
+      <div className="mx-auto w-full max-w-4xl pb-16 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-14 sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] md:py-24 print:px-[16mm] print:py-[12mm]">{children}</div>
       <p className="hoja-pie hidden justify-between text-[11px] font-medium tracking-[0.04em] opacity-70 print:flex">
         <span>
           {nombre} · {PAGINA.pie}

@@ -6,6 +6,7 @@ import { AR, BO, BR, CL, CO, CR, CU, DO, EC, ES, GT, HN, MX, NI, PA, PE, PR, PY,
 import { enviarAplicacion, type EstadoAplicacion } from "@/app/aplicar/acciones";
 import { SierraCampos, recordarPersona } from "@/components/sierra-tracking";
 import { OTRO, PAISES, PAIS_INICIAL, bandera, buscarPais } from "@/components/registro-webinar/paises";
+import { sugerirTrato, type Trato } from "@/lib/trato";
 import { MODAL } from "./contenido";
 import { PREGUNTAS, SEPARADOR, type Pregunta } from "./preguntas";
 
@@ -32,6 +33,11 @@ export function FormularioAplicacion() {
   const [pais, setPais] = useState(v?.pais ?? PAIS_INICIAL);
   const elegido = buscarPais(pais);
   const Bandera = elegido ? BANDERAS[elegido.iso] : undefined;
+
+  // The name only proposes feminine or masculine; what the person taps wins.
+  const [nombre, setNombre] = useState("");
+  const [tratoElegido, setTratoElegido] = useState<Trato | null>(null);
+  const trato = tratoElegido ?? sugerirTrato(nombre);
 
   const urlLanding = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -74,6 +80,7 @@ export function FormularioAplicacion() {
       <input ref={urlLanding} type="hidden" name="landing_url" />
       {/* React resets the form after each submit: the key refills path and UTMs after an error. */}
       <SierraCampos key={estado.intento ?? 0} />
+      <input type="hidden" name="trato" value={trato} />
       {PREGUNTAS.map((p) => (
         <input key={p.id} type="hidden" name={`r_${p.id}`} value={respuestas[p.id] ?? ""} />
       ))}
@@ -115,8 +122,33 @@ export function FormularioAplicacion() {
 
           <label className="block">
             <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Nombre</span>
-            <input name="nombre" required autoComplete="given-name" defaultValue={v?.nombre} className={campo} placeholder="Tu nombre" />
+            <input
+              name="nombre"
+              required
+              autoComplete="given-name"
+              defaultValue={v?.nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              className={campo}
+              placeholder="Tu nombre"
+            />
           </label>
+
+          <div role="group" aria-labelledby="trato-titulo" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <span id="trato-titulo" className="text-[14px] text-gris">{MODAL.trato}</span>
+            <div className="flex rounded-full border border-tinta bg-white p-1">
+              {(["f", "m"] as const).map((opcion) => (
+                <button
+                  key={opcion}
+                  type="button"
+                  aria-pressed={trato === opcion}
+                  onClick={() => setTratoElegido(opcion)}
+                  className={`min-h-11 rounded-full px-4 text-[14px] font-semibold transition-colors ${trato === opcion ? "bg-tinta text-white" : "text-gris"}`}
+                >
+                  {MODAL.tratos[opcion]}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <label className="block">
             <span className="block text-[13px] font-semibold uppercase tracking-[0.1em]">Email</span>

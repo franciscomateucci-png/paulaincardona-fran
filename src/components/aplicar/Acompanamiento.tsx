@@ -1,4 +1,5 @@
 import { Antetitulo, Bajada, Constelacion, Seccion, Texto } from "@/components/registro-webinar/ui";
+import { conTrato } from "@/lib/trato";
 import { ACOMPANAMIENTO } from "./contenido";
 
 // What the offer is: implementation with close support, in three pillars.
@@ -13,7 +14,7 @@ export function Acompanamiento() {
       </div>
 
       <ol className="mt-12 grid gap-11 md:grid-cols-3 md:gap-6">
-        {ACOMPANAMIENTO.pilares.map((p) => (
+        {conTrato(ACOMPANAMIENTO.pilares, "f").map((p) => (
           <li key={p.numero} className="aparece tarjeta-viva relative rounded-[18px] border border-tinta bg-papel px-6 pb-7 pt-9 text-center">
             <span className="numero-gira absolute left-1/2 top-0 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-tinta bg-crema font-bajada text-xl font-semibold italic">
               {p.numero}
